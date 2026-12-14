@@ -9,6 +9,8 @@ export interface PromptField {
   /** Renders a <select> instead of a free-text <input> — for fields with a fixed set of valid
    * values (e.g. session_type), where free text invites silent typos. */
   options?: { value: string; label: string }[];
+  /** Renders a <textarea>, for long text such as the story so far. */
+  multiline?: boolean;
 }
 
 interface PromptModalProps {
@@ -53,6 +55,17 @@ export default function PromptModal({ title, fields, onSubmit, onCancel }: Promp
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
                 </select>
+              ) : field.multiline ? (
+                <textarea
+                  autoFocus={field === fields[0]}
+                  rows={6}
+                  placeholder={field.placeholder}
+                  value={values[field.key] ?? ""}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setValues((v) => ({ ...v, [field.key]: next }));
+                  }}
+                />
               ) : (
                 <input
                   autoFocus={field === fields[0]}

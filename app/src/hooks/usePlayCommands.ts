@@ -14,6 +14,7 @@ import {
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
 import { CounterType, newElementTag } from "../lib/lonelog/tagActions";
+import { buildSummaryPrompt, nextSummaryChunk } from "../lib/lonelog/storySummary";
 import { normalizeChaosFactor } from "../lib/toolkit/oracleEngine";
 import { NoteFrontMatter, SybylSettings } from "../lib/types";
 import { ActiveNote } from "./useActiveNote";
@@ -263,6 +264,14 @@ Keep it concise — 4 bullet points, one short sentence each.`;
         ]
       },
       {
+        key: "story_so_far",
+        label: "Story so far",
+        optional: true,
+        multiline: true,
+        defaultValue: fm.story_so_far,
+        placeholder: "Written by Update Story So Far, or by hand."
+      },
+      {
         key: "chaos_factor",
         label: "Chaos Factor (Toolkit oracle)",
         defaultValue: String(normalizeChaosFactor(fm.chaos_factor)),
@@ -276,6 +285,9 @@ Keep it concise — 4 bullet points, one short sentence each.`;
         patch[key] = values[key]?.trim();
       }
       patch.session_type = values.session_type === "one_shot" ? "one_shot" : "campaign";
+      patch.story_so_far = values.story_so_far?.trim() || undefined;
+      // An emptied summary starts over from the first scene next time.
+      if (!patch.story_so_far) patch.story_so_far_through = undefined;
       // Written only when changed or already stored, so saving other fields doesn't add it to
       // every note that has never touched the oracle.
       const chaosFactor = normalizeChaosFactor(values.chaos_factor);
@@ -308,6 +320,24 @@ Keep it concise — 4 bullet points, one short sentence each.`;
         }
       }
     );
+  }
+
+  /** Extends the story-so-far summary with the scenes closed since it was last updated (every scene
+   * before the current one). Sent as a raw generation: the summary prompt carries the log itself. */
+  async function cmdUpdateStorySoFar() {
+    const file = activeFileRef.current;
+    if (!file) return;
+    const chunk = nextSummaryChunk(note.currentDoc(), file.fm.story_so_far_through);
+    if (!chunk) {
+      status.flashStatus("Sybyl: no finished scenes to add yet. A scene counts as finished once the next one starts.", 6000);
+      return;
+    }
+    await generation.runRawGeneration({
+      userMessage: buildSummaryPrompt(chunk, file.fm.story_so_far),
+      maxOutputTokens: 1200,
+      resolvedSources: [],
+      onResult: (text) => note.updateActiveFrontmatter({ story_so_far: text.trim(), story_so_far_through: chunk.throughLabel })
+    });
   }
 
   /** Adds a line to the end of the log, joining the code block the log ends in (see
@@ -380,6 +410,7 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     cmdEditCampaignInfo,
     cmdInsertQuickScene,
     cmdNewElement,
+    cmdUpdateStorySoFar,
     appendLine,
     handleComposerSubmit,
     hasSelection: () => selectedText() !== ""

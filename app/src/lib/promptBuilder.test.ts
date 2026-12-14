@@ -36,3 +36,10 @@ it("tells the model how to read Lonelog v1.7 logs", () => {
   expect(prompt).toContain('"->" marks an outcome and nothing else');
   expect(prompt).toContain('"(retcon: ...)" corrects an earlier line');
 });
+
+it("sends the story so far per request, never in the system prompt", () => {
+  const fm = { story_so_far: "Mara found the lighthouse keeper's diary." };
+  const request = buildRequest(fm, "? Is anyone here?", DEFAULT_SETTINGS, 512, "### S3 *Stairs*\n@ Climb");
+  expect(request.userMessage.startsWith("Story so far (summary of earlier scenes):\nMara found")).toBe(true);
+  expect(request.systemPrompt).toBe(buildSystemPrompt({}));
+});

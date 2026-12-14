@@ -158,6 +158,7 @@ export default function App() {
     { id: "adventure-seed", label: "Adventure Seed", run: play.cmdAdventureSeed },
     { id: "what-now", label: "What Now", run: () => void play.cmdWhatNow() },
     { id: "what-can-i-do", label: "What Can I Do", run: () => void play.cmdWhatCanIDo() },
+    { id: "update-story-so-far", label: "Update Story So Far", run: () => void play.cmdUpdateStorySoFar() },
     { id: "insert-campaign-header", label: "Insert Campaign Header", run: play.cmdInsertCampaignHeader },
     { id: "new-session-header", label: "New Session Header", run: play.cmdNewSessionHeader },
     { id: "edit-campaign-info", label: "Edit Campaign Info", run: play.cmdEditCampaignInfo },

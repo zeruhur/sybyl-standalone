@@ -234,6 +234,7 @@ AI-backed commands:
 | Ask the Rules | Answers a rules question, grounded in the note's digested game context or an attached source |
 | Generate Character | Generates a character per the ruleset's own creation procedure |
 | Digest Source into Game Context | Distills an attached source file into a compact, reusable `game_context` |
+| Update Story So Far | Adds the scenes finished since the last update to the note's running summary (see below) |
 
 Structural / non-AI commands:
 
@@ -245,6 +246,16 @@ Structural / non-AI commands:
 | Insert Scene Template | Inserts a bare scene skeleton for manual, non-AI play |
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
+
+### Story so far
+
+Sybyl reads the end of the log in full (the last lines set by the context depth in Settings) and
+the state of every tag, but not the plot of older scenes. In a long campaign, run **Update Story So
+Far** now and then: it summarizes the scenes finished since the last update (every scene before
+the one you're in) and merges them into the note's summary. From then on, every AI request
+includes that summary. The summary is saved in the note's frontmatter as `story_so_far`, with
+`story_so_far_through` recording the last scene it covers. See and edit it in the **Info** tab or
+Edit Campaign Info. Clearing it makes the next update start again from the first scene.
 
 Every AI-backed command can be **cancelled** mid-flight (the Cancel button in the status message at the top right of the editor) and the
 most recent one can be **regenerated** — re-run with the identical request, swapping its output

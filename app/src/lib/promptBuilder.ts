@@ -90,7 +90,11 @@ export function buildRequest(
     contextBlock = serializeContext(ctx);
   }
 
-  const contextMessage = contextBlock ? `${contextBlock}\n\n${userMessage}` : userMessage;
+  // Per-request, not in the system prompt: it changes whenever the summary is updated, and the
+  // system prompt must stay byte-stable for the prompt cache.
+  const story = fm.story_so_far?.trim();
+  const storyBlock = story ? `Story so far (summary of earlier scenes):\n${story}` : "";
+  const contextMessage = [storyBlock, contextBlock, userMessage].filter(Boolean).join("\n\n");
 
   return {
     systemPrompt: buildSystemPrompt(fm),
