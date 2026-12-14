@@ -29,6 +29,7 @@
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.48.0",
     "marked": "^18.0.9",
+    "pdfmake": "^0.3.16",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

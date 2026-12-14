@@ -14,6 +14,7 @@ see [`BUILDING.md`](BUILDING.md).
 - [Playing: the composer](#playing-the-composer)
 - [The side panel](#the-side-panel)
 - [Scenes: the scene index](#scenes-the-scene-index)
+- [Reading mode](#reading-mode)
 - [Campaign Info panel](#campaign-info-panel)
 - [Dashboard: threads, clocks, tracks](#dashboard-threads-clocks-tracks)
 - [Version history](#version-history)
@@ -86,8 +87,8 @@ Keyboard shortcuts: Ctrl+B/I/E for Bold/Italic/Code, **Ctrl+1**–**Ctrl+6** to 
 text. They work whether or not the toolbar is showing.
 
 **The note menu.** Click the note's title in the header for everything that acts on the note as
-a whole: **Edit campaign info**, **Save snapshot**, **Version history**, **Export…** and
-**Delete note…**. The sidebar only holds vault-level actions (New Note, Import, Change vault).
+a whole: **Edit campaign info**, **Save snapshot**, **Version history**, **Export note file…**,
+**Export story…** and **Delete note…**. The sidebar only holds vault-level actions (New Note, Import, Change vault).
 
 ### Tag help
 
@@ -141,6 +142,23 @@ The **Scenes** tab of the side panel lists the note's sessions and scenes in ord
 `## Session N` (or analog `=== Session N ===`) heading and every scene header such as
 `### S3 *Dark alley*` or `T2-S1 *City archives*`. Click one to move the cursor there and scroll it to
 the top of the editor. The scene the cursor is in is highlighted, and the list updates as you type.
+
+## Reading mode
+
+The scroll button in the header (or **Reading Mode** in the command palette) shows the log as a
+formatted journal in place of the editor: the campaign title, sessions as chapters, scene headers,
+and the text set as a book. Click it again to go back to editing. A switch at the top picks what
+you see:
+
+- **Story**: only the narrative. Prose, actions (in italics) and consequences (`=>`) stay; dice,
+  oracle questions and answers, table rolls, state tags and meta notes are left out. Character and
+  place tags become plain names (`[N:Jonah|guard]` reads "Jonah").
+- **With notation**: every line you logged, with the beat symbols in their colors and tags in a
+  small typeface.
+
+Code fences and meta notes such as `(note: check the rules)` never show in either. Reading mode is
+read-only, but the composer still works: what you play is added to the log and appears in the
+journal right away.
 
 ## Campaign Info panel
 
@@ -245,6 +263,8 @@ Structural / non-AI commands:
 | Edit Campaign Info | Edits a note's campaign frontmatter fields, including Campaign/One-shot type |
 | Insert Scene Template | Inserts a bare scene skeleton for manual, non-AI play |
 | Close Scene | End-of-scene review: close or change open threads (also the composer's **Close scene** button) |
+| Reading Mode | Show the log as a formatted journal; run again to go back to editing (also the scroll button in the header) |
+| Export Story (Markdown or PDF) | Save the log as a journal to read or share, story only or with notation |
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
 
@@ -289,7 +309,7 @@ then only "done." appears.
 re-reading a raw file: run **Digest Source into Game Context** once per source, and every
 subsequent request reuses that instead of re-uploading the file.
 
-**Import Note** lives in the sidebar, and **Export**, **Save snapshot** and **Version history**
+**Import Note** lives in the sidebar, and **Export note file**, **Save snapshot** and **Version history**
 in the [note menu](#the-editor), not the command palette, since they aren't about generating text into the current cursor
 position. The **Toolkit**, **Dashboard** and **Info** panels live in the
 [side panel](#the-side-panel) for the same reason. The most common play commands are also one
@@ -408,9 +428,19 @@ fails with "ran out of output tokens", raise that setting.
 
 ## Import and export
 
-**Import** (sidebar) copies an external `.md` file into the vault as a new note. **Export…**
-(note menu) writes the current note out to any location you pick,
+**Import** (sidebar) copies an external `.md` file into the vault as a new note. **Export note
+file…** (note menu) writes the current note out to any location you pick,
 frontmatter included.
+
+**Export story…** (note menu, or **Export Story** in the palette) turns the log into a journal to
+read or share, laid out like [reading mode](#reading-mode). Pick:
+
+- **Format**: **PDF** (an A5 book with a title page, sessions and scenes as chapters, and page
+  numbers) or **Markdown** (a clean `.md` file without frontmatter, which any Markdown app can
+  display or convert).
+- **Content**: **Story only** or **With notation**, the same choice as in reading mode.
+
+The note itself is never changed.
 
 ## Themes
 

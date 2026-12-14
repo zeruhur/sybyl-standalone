@@ -22,9 +22,11 @@ import NoteMenu from "./components/NoteMenu";
 import SelectionBubble, { SelectionBubbleHandle } from "./components/SelectionBubble";
 import StatusToast from "./components/StatusToast";
 import { HeadingPickerHandle } from "./components/HeadingPicker";
-import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboard, ListTree, Menu, Moon, Search, Settings, Sun } from "lucide-react";
+import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboard, ListTree, Menu, Moon, ScrollText, Search, Settings, Sun } from "lucide-react";
 import SceneIndexPanel, { SceneIndexHandle } from "./components/SceneIndexPanel";
 import CloseSceneModal from "./components/CloseSceneModal";
+import ReadingView from "./components/ReadingView";
+import { StoryMode } from "./lib/lonelog/story";
 import { extractDashboard, ThreadState } from "./lib/lonelog/dashboard";
 import { extractOutline, sceneAtLine } from "./lib/lonelog/outline";
 import { VaultFile } from "./lib/types";
@@ -38,6 +40,7 @@ import { useToolkit } from "./hooks/useToolkit";
 import { useFormatting } from "./hooks/useFormatting";
 import { usePlayCommands } from "./hooks/usePlayCommands";
 import { useSourceCommands } from "./hooks/useSourceCommands";
+import { noteTitle, useStoryExport } from "./hooks/useStoryExport";
 import "./App.css";
 
 const NEW_NOTE_FIELDS: PromptField[] = [
@@ -80,6 +83,9 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Reading mode shows the log as a formatted journal in place of the editor, which stays mounted.
+  const [reading, setReading] = useState(false);
+  const [storyMode, setStoryMode] = useState<StoryMode>("story");
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("toolkit");
   const [userGuideOpen, setUserGuideOpen] = useState(false);
   // The end-of-scene review, with the scene and open threads as they were when it opened.
@@ -94,6 +100,7 @@ export default function App() {
   const formatting = useFormatting(note.editorViewRef, modals);
   const play = usePlayCommands({ settings, note, generation, modals, status });
   const sources = useSourceCommands({ vaultPath, note, generation, modals, status });
+  const storyExport = useStoryExport({ note, modals, status });
 
   const composerRef = useRef<PlayComposerHandle | null>(null);
   const bubbleRef = useRef<SelectionBubbleHandle | null>(null);
@@ -176,6 +183,8 @@ export default function App() {
     { id: "what-can-i-do", label: "What Can I Do", run: () => void play.cmdWhatCanIDo() },
     { id: "close-scene", label: "Close Scene", run: openCloseScene },
     { id: "update-story-so-far", label: "Update Story So Far", run: () => void play.cmdUpdateStorySoFar() },
+    { id: "toggle-reading", label: reading ? "Back to Editing" : "Reading Mode", run: () => setReading((v) => !v) },
+    { id: "export-story", label: "Export Story (Markdown or PDF)", run: storyExport.exportStory },
     { id: "insert-campaign-header", label: "Insert Campaign Header", run: play.cmdInsertCampaignHeader },
     { id: "new-session-header", label: "New Session Header", run: play.cmdNewSessionHeader },
     { id: "edit-campaign-info", label: "Edit Campaign Info", run: play.cmdEditCampaignInfo },
@@ -216,11 +225,12 @@ export default function App() {
           {activeFile ? (
             <div className="note-header">
               <NoteMenu
-                title={activeFile.fm.pc_name || activeFile.name.replace(/\.md$/i, "")}
+                title={noteTitle(activeFile)}
                 onEditInfo={play.cmdEditCampaignInfo}
                 onSaveSnapshot={note.saveSnapshotNow}
                 onVersionHistory={note.openVersionHistory}
                 onExport={note.exportNote}
+                onExportStory={storyExport.exportStory}
                 onDelete={() => setDeleteTarget(activeFile)}
               />
               <button
@@ -230,6 +240,14 @@ export default function App() {
                 aria-pressed={settings.showFormatToolbar}
               >
                 <CaseSensitive size={18} />
+              </button>
+              <button
+                className={`icon-button${reading ? " active" : ""}`}
+                onClick={() => setReading((v) => !v)}
+                title={reading ? "Back to editing" : "Reading mode: the log as a formatted journal"}
+                aria-pressed={reading}
+              >
+                <ScrollText size={18} />
               </button>
             </div>
           ) : (
@@ -321,7 +339,7 @@ export default function App() {
           </div>
         </div>
         <div className="workspace">
-          <div className="editor-column">
+          <div className={`editor-column${reading && activeFile ? " editor-column-reading" : ""}`}>
             <StatusToast
               message={status.status}
               loading={loading}
@@ -332,7 +350,7 @@ export default function App() {
             />
             {activeFile ? (
               <>
-                {settings.showFormatToolbar && <FormatToolbar {...formatting} headingPickerRef={headingPickerRef} />}
+                {settings.showFormatToolbar && !reading && <FormatToolbar {...formatting} headingPickerRef={headingPickerRef} />}
                 <Editor
                   value={body}
                   onChange={note.handleBodyChange}
@@ -340,6 +358,15 @@ export default function App() {
                   editorRef={note.editorViewRef}
                   onSelectionChange={scheduleBubbleUpdate}
                 />
+                {reading && (
+                  <ReadingView
+                    body={body}
+                    fm={activeFile.fm}
+                    fallbackTitle={noteTitle(activeFile)}
+                    mode={storyMode}
+                    onModeChange={setStoryMode}
+                  />
+                )}
                 <SelectionBubble
                   ref={bubbleRef}
                   getView={() => note.editorViewRef.current}
