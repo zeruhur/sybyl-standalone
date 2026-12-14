@@ -14,6 +14,40 @@ export interface PdfDefinition {
 
 const ACCENT = "#6b4fa8";
 const MUTED = "#6f6a62";
+const CODE_BG = "#f1eee8";
+const TAG = /(\[#?[A-Z][A-Za-z]*:[^\]\n]*\])/;
+
+/** A line of notation as literal text, tags dimmed. */
+function codeLine(text: string): PdfContent[] {
+  return text
+    .split(TAG)
+    .filter(Boolean)
+    .map((part) => (TAG.test(part) ? { text: part, color: MUTED } : part));
+}
+
+/** Consecutive beats and tag lines as one code block: a monospaced box, like the fenced block they
+ * were logged in. */
+function codeBlock(lines: StoryBlock[]): PdfContent {
+  const stack: PdfContent[] = [];
+  for (const b of lines) {
+    if (b.kind === "tags") stack.push({ text: codeLine(b.text) });
+    if (b.kind !== "beat") continue;
+    stack.push({ text: [{ text: b.symbol, color: ACCENT, bold: true }, " ", ...codeLine(b.text)] });
+    for (const line of b.detail) stack.push({ text: ["  ", ...codeLine(line)] });
+  }
+  return {
+    style: "code",
+    table: { widths: ["*"], body: [[{ stack, fillColor: CODE_BG }]] },
+    layout: {
+      hLineWidth: () => 0,
+      vLineWidth: () => 0,
+      paddingLeft: () => 8,
+      paddingRight: () => 8,
+      paddingTop: () => 6,
+      paddingBottom: () => 6
+    }
+  };
+}
 
 function inline(text: string): PdfContent[] {
   return parseInline(text).map((run) => {
@@ -41,15 +75,8 @@ function block(b: StoryBlock, title: string): PdfContent | null {
     case "action":
       return { text: inline(b.text), style: "action" };
     case "beat":
-      return {
-        style: "beat",
-        stack: [
-          { text: [{ text: `${b.symbol} `, color: ACCENT, bold: true }, ...inline(b.text)] },
-          ...b.detail.map((line) => ({ text: inline(line), margin: [14, 0, 0, 0] }))
-        ]
-      };
     case "tags":
-      return { text: b.text, style: "tags" };
+      return codeBlock([b]);
     case "rule":
       return { canvas: [{ type: "line", x1: 150, y1: 0, x2: 365, y2: 0, lineWidth: 0.5, lineColor: MUTED }], margin: [0, 10, 0, 10] };
   }
@@ -62,10 +89,21 @@ export function storyToPdfDefinition(doc: StoryDocument): PdfDefinition {
     ...doc.facts.map((fact) => ({ text: fact, style: "fact" })),
     { text: "", pageBreak: "after" }
   ];
+  let code: StoryBlock[] = [];
+  const flushCode = () => {
+    if (code.length) content.push(codeBlock(code));
+    code = [];
+  };
   for (const b of doc.blocks) {
+    if (b.kind === "beat" || b.kind === "tags") {
+      code.push(b);
+      continue;
+    }
+    flushCode();
     const out = block(b, doc.title);
     if (out) content.push(out);
   }
+  flushCode();
   return {
     info: { title: doc.title },
     pageSize: "A5",
@@ -80,8 +118,7 @@ export function storyToPdfDefinition(doc: StoryDocument): PdfDefinition {
       scene: { fontSize: 12, margin: [0, 14, 0, 6] },
       paragraph: { margin: [0, 0, 0, 7], alignment: "justify" },
       action: { italics: true, margin: [10, 0, 0, 7] },
-      beat: { fontSize: 9.5, margin: [0, 0, 0, 2] },
-      tags: { fontSize: 8.5, color: MUTED, margin: [0, 0, 0, 3] }
+      code: { font: "Courier", fontSize: 8.5, lineHeight: 1.15, margin: [0, 2, 0, 9] }
     },
     footer: (current, total) =>
       current === 1 ? "" : { text: `${current} / ${total}`, alignment: "center", fontSize: 8, color: MUTED, margin: [0, 20, 0, 0] }
@@ -90,11 +127,14 @@ export function storyToPdfDefinition(doc: StoryDocument): PdfDefinition {
 
 /** Renders the journal to PDF bytes. pdfmake and its fonts (about 1 MB) load only when needed. */
 export async function renderStoryPdf(doc: StoryDocument): Promise<Uint8Array> {
-  const [{ default: pdfMake }, { default: vfs }] = await Promise.all([
+  const [{ default: pdfMake }, { default: vfs }, { default: courier }] = await Promise.all([
     import("pdfmake/build/pdfmake"),
-    import("pdfmake/build/vfs_fonts")
+    import("pdfmake/build/vfs_fonts"),
+    // A PDF standard font: monospaced for code blocks, with no font file to embed.
+    import("pdfmake/build/standard-fonts/Courier")
   ]);
   pdfMake.addVirtualFileSystem(vfs);
+  pdfMake.addFontContainer(courier);
   const buffer = await pdfMake.createPdf(storyToPdfDefinition(doc)).getBuffer();
   return new Uint8Array(buffer);
 }
