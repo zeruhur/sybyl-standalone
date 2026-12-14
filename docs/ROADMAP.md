@@ -1,6 +1,6 @@
 # Roadmap
 
-Planned changes for the standalone app, as of 2026-09-27. Items 1-10 were done on 2026-10-05/06. Pick up the rest as needed.
+Planned changes for the standalone app. Items 1-12 were planned on 2026-09-27 (1-10 done on 2026-10-05/06). Items 13-27 were added on 2026-12-14. Pick up the rest as needed.
 
 ## Engineering health
 
@@ -25,3 +25,34 @@ Planned changes for the standalone app, as of 2026-09-27. Items 1-10 were done o
 
 11. **Android folder access (SAF).** Add a custom Kotlin plugin command using `ACTION_OPEN_DOCUMENT_TREE` with a persisted URI permission, and adapt `vault.ts` to work with `content://` URIs. This is a multi-day native job, so do it only if the app sees real Android use.
 12. **Confirm the Android API-key persistence fix** (v0.14.1) on a real device.
+
+## Second round (planned 2026-12-14)
+
+Suggested order: 24 first (split `App.tsx` before adding more handlers to it), then 13 and 18-20 (faster day-to-day play, all built on the existing tag replay in `tags.ts`), then 14-16 and 21, then the rest. 27 is low priority.
+
+### Play features
+
+13. **Interactive Dashboard.** The Dashboard is read-only today. Add controls that append the matching Lonelog line to the log: +1/-1 on a clock or track (`[Clock:Alarm+1]`), a thread state change, PC stat changes (`[PC:Alex|HP-2]`). State keeps coming from the tag replay, so the log stays the only source of truth. Use the same insertion path as composer log lines (`appendLogLine`, which joins the trailing code block).
+14. **Story-so-far summary for long campaigns.** The model reads only the last `lonelogContextDepth` lines in full, so older scenes reach it only as tag state. Add a `story_so_far` frontmatter field, updated on request by a command ("Summarize closed scenes") that summarizes scenes not yet covered. Send it in the per-request user message, not the system prompt, so the Anthropic prompt cache stays valid (see `promptBuilder.ts`'s byte-stability rule). Show it in Campaign Info, and make it editable there.
+15. **End-scene procedure.** A "Close scene" command (and composer button) that walks the open threads (keep, close, change state) and offers a Chaos Factor adjustment. Every change is proposed and confirmed by the user, in line with the manual-only stance on frontmatter; nothing changes automatically.
+16. **Story export to Markdown and PDF.** Turn the log into a readable journal: sessions and scenes as chapters, Lonelog notation either hidden or rendered with styling (choose in the export dialog), meta notes and asides dropped, frontmatter as a title page. Markdown export writes a clean `.md`. PDF export renders the same HTML used by reading mode (item 21). Decide between the webview's print-to-PDF (no new dependency, but desktop-only and less control) and a JS PDF library (works on Android too). Shares its renderer with item 21.
+17. **Meaning tables for the oracle.** Two-word prompts (action + theme, descriptor + subject) in the Toolkit Oracle tab for open questions, with no AI call. Original word lists in `wordGenerators.ts`, same rule as before: no published product's tables. Inserted as a `tbl:` line.
+
+### UI
+
+18. **Scene index.** A navigable list of sessions and scenes (`S12`, `T2-S1`, …) from the parser, as a drawer tab or a collapsible pane, that scrolls the editor to the scene header. Highlight the scene the cursor is in.
+19. **Tag tooltips.** Hovering a `[N:]`, `[L:]`, `[PC:]`, `[Thread:]`, `[Clock:]` or `[Track:]` tag shows that element's current state from the tag replay (e.g. "Jonah: hostile, injured"). A CM6 `hoverTooltip` over the existing tag highlighter.
+20. **Name autocomplete.** After `[N:`, `[L:`, `[PC:`, `[Thread:` etc., suggest the elements already in the log (CM6 `autocompletion`), so a typo doesn't create a duplicate NPC.
+21. **Reading mode.** A toggle that shows the log laid out as a journal instead of source. Read-only, same renderer as the export (item 16).
+22. **Onboarding.** On first launch (empty vault), offer a sample campaign already played for a few scenes, showing tags, clocks, threads, oracle lines and dice. Point to the user guide from there.
+23. **Translatable UI with dictionaries.** Move every UI string into locale dictionaries (`app/src/locales/en.json` as the reference, one file per language), with a language picker in Settings and English fallback for any missing key, so native speakers can contribute a translation by adding one JSON file. Ship English and Italian. Add a test that checks every locale's keys against `en.json` (missing keys are allowed and reported, unknown keys fail) and a short contributor guide. Covers the interface only: the AI's prompts and the Lonelog notation stay as they are, and the language the AI writes in is a separate question.
+
+### Engineering health
+
+24. **Split `App.tsx`.** It's about 2,050 lines. Move state and handlers into hooks (`useGeneration`, `useToolkit`, `useVaultState`, `useActiveNote`), so App only composes them. No behavior change; do it before items 13-16, which add more handlers to it.
+25. **Provider tests for OpenAI, Gemini and Ollama.** Only Anthropic has request/stream tests today. Cover request shapes (reasoning-model parameters, `thinkingBudget`, source handling) and stream parsing with `src/test/stream.ts`.
+26. **Component tests.** Start with the components that hold logic: `PlayComposer`, `ConflictModal`, `ToolkitPanel`, `FileSwitcher`'s matching.
+
+### Low priority
+
+27. **Very light VTT.** A map view for the active note: a background image from the vault (e.g. `<vault>/maps/`), an optional grid, and draggable tokens for the PCs, NPCs and locations named in the log's tags. Single user, no networking, no rules automation, no fog of war in the first version. Token positions saved in a sidecar file (`<vault>/.map-state/<note>.json`, same pattern as `.deck-state/`), not in the note. To be scoped before starting: whether moving a token should ever write to the log.
