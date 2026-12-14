@@ -1878,3 +1878,41 @@ input:focus, select:focus {
     font-size: 16px;
   }
 }
+
+/* Welcome / no note open */
+.welcome {
+  max-width: 560px;
+  padding: 32px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.welcome h1 {
+  font-size: 1.8em;
+  margin: 0 0 0.6em;
+}
+.welcome p {
+  margin: 0 0 1em;
+}
+.welcome-hint {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 1.4em !important;
+}
+.welcome-quiet {
+  text-align: center;
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 1.2em 0;
+}
+.welcome .welcome-actions {
+  justify-content: flex-start;
+}
+.welcome-primary {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: #fff;
+}

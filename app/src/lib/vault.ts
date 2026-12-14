@@ -211,9 +211,11 @@ function slugify(name: string): string {
 export async function createVaultFile(
   vaultPath: string,
   fm: NoteFrontMatter,
-  body: string
+  body: string,
+  /** The file name without `.md`; by default it comes from the PC name. */
+  baseName?: string
 ): Promise<VaultFile> {
-  const base = slugify(fm.pc_name || "session");
+  const base = baseName ?? slugify(fm.pc_name || "session");
   let path = joinPath(vaultPath, `${base}.md`);
   let suffix = 2;
   while (await exists(path)) {

@@ -36,9 +36,15 @@ notes live as `.md` files. Nothing is uploaded anywhere except the text you expl
 AI provider when running a command.
 
 1. Pick or create a folder for your vault.
-2. Click **+ New Note** in the sidebar, fill in whatever campaign fields you know (all optional
+2. In an empty vault, Sybyl offers the **sample campaign**: *The Salt Lantern*, a short mystery
+   already played for three scenes. It shows every kind of Lonelog line (actions, rolls, oracle
+   questions, table results, consequences) and tags that change over time, so the Dashboard,
+   Scenes tab, tag tooltips and reading mode all have something to show. Look around, play on
+   from the composer, and delete it when you're done. You can add it again any time from the
+   screen shown when no note is open (**Add the sample campaign**).
+3. Click **+ New Note** in the sidebar, fill in whatever campaign fields you know (all optional
    except type), and save.
-3. Open **Settings** (the gear icon, top right) and add an API key for at least one provider (see
+4. Open **Settings** (the gear icon, top right) and add an API key for at least one provider (see
    [Settings and providers](#settings-and-providers)) if you want AI-backed commands. Everything
    under [The Toolkit](#the-toolkit) works with no API key at all.
 

@@ -15,6 +15,10 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
   the User Guide).
 
 ### Added
+- A welcome screen for new players. In an empty vault it offers a **sample campaign**, *The Salt
+  Lantern*, already played for three scenes, with rolls, oracle questions, threads, clocks and
+  character stats to explore. It can be added again later from the screen shown when no note is
+  open, alongside New note and the User Guide.
 - **Reading mode** (the scroll button in the header) shows the log as a formatted journal: title,
   chapters, scenes and text laid out like a book. Switch between **Story**, which keeps only the
   narrative, and **With notation**, which keeps every roll, question and tag.

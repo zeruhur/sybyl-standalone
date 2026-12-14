@@ -26,6 +26,8 @@ import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboar
 import SceneIndexPanel, { SceneIndexHandle } from "./components/SceneIndexPanel";
 import CloseSceneModal from "./components/CloseSceneModal";
 import ReadingView from "./components/ReadingView";
+import WelcomePanel from "./components/WelcomePanel";
+import { isAndroid } from "./lib/vault";
 import { StoryMode } from "./lib/lonelog/story";
 import { extractDashboard, ThreadState } from "./lib/lonelog/dashboard";
 import { extractOutline, sceneAtLine } from "./lib/lonelog/outline";
@@ -390,9 +392,15 @@ export default function App() {
                 />
               </>
             ) : (
-              <div className="empty-state">
-                {vaultPath ? "Select a file from the sidebar to begin." : "Choose a vault folder to get started."}
-              </div>
+              <WelcomePanel
+                noVault={!vaultPath}
+                emptyVault={files.length === 0}
+                canChooseVault={!isAndroid()}
+                onChooseVault={() => void note.changeVault()}
+                onSample={() => void note.createSampleCampaign()}
+                onNewNote={() => setNewNoteOpen(true)}
+                onOpenGuide={() => setUserGuideOpen(true)}
+              />
             )}
           </div>
           <SideDrawer

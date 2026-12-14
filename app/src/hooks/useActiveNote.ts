@@ -16,6 +16,7 @@ import {
 import { deleteSnapshots, listSnapshots, maybeAutoSnapshot, saveSnapshot, Snapshot } from "../lib/history";
 import { deleteDeckState } from "../lib/toolkit/deckState";
 import { compileFrontmatter, todayIsoDate } from "../lib/frontmatter";
+import { SAMPLE_CAMPAIGN_BODY, SAMPLE_FILE_NAME, sampleCampaignFrontmatter } from "../lib/sampleCampaign";
 import { insertAt, InsertedRange, Placement } from "../lib/editorUtils";
 import { docWithoutLiveOutput } from "../lib/liveOutput";
 import { NoteFrontMatter, SessionType, SybylSettings, VaultFile } from "../lib/types";
@@ -354,6 +355,18 @@ export function useActiveNote(options: {
     void selectFile(updated.find((f) => f.path === file.path) ?? file);
   }
 
+  /** Onboarding: adds the sample campaign to the vault (a new copy each time) and opens it. */
+  async function createSampleCampaign() {
+    if (!vaultPath) return;
+    try {
+      const file = await createVaultFile(vaultPath, sampleCampaignFrontmatter(todayIsoDate()), SAMPLE_CAMPAIGN_BODY, SAMPLE_FILE_NAME);
+      const updated = await refreshFiles(vaultPath);
+      void selectFile(updated.find((f) => f.path === file.path) ?? file);
+    } catch (error) {
+      flashStatus(`Sybyl error: ${errorMessage(error)}`);
+    }
+  }
+
   async function importNote() {
     if (!vaultPath) return;
     const picked = await open({
@@ -461,6 +474,7 @@ export function useActiveNote(options: {
     importNote,
     deleteNote,
     exportNote,
+    createSampleCampaign,
     saveSnapshotNow,
     openVersionHistory,
     restoreSnapshot
