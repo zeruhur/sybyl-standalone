@@ -88,6 +88,13 @@ overwrite `gen/android`'s `mipmap-*/ic_launcher*.png` with the real one. Re-run 
 regenerate `gen/android` from scratch (it's gitignored, so that's every fresh clone and every CI
 run — `release.yml` runs this same step).
 
+The desktop icons in `src-tauri/icons/` are not made with `tauri icon`. They come from the three
+SVGs in `src-tauri/icons/source/` (large, medium and small artwork) through
+`npm run icons` (`app/scripts/build-icons.mjs`), which picks the artwork by pixel size. Run that
+script after changing a source SVG, and never run `tauri icon` against `src-tauri/icons/` itself:
+it would replace the small-size artwork with scaled-down copies of `icon.png`. `icon.png` is kept
+as a full-bleed opaque square so the mobile step above still produces correct launcher icons.
+
 Outputs:
 
 - APK: `app/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk`

@@ -47,6 +47,8 @@ Sybyl is a solo-TTRPG arbiter tool: a neutral, third-person-only assistant that 
 
 ## Current status (as of 2026-12-14)
 
+**v0.19.1 (2026-12-14)**: the new logo and app icon from PR #1 (an eye with a d20 iris). Icons are built by `npm run icons` (`app/scripts/build-icons.mjs`, `sharp`) from the three SVGs in `src-tauri/icons/source/`, one artwork per size range; don't run `tauri icon` against `src-tauri/icons/` (see `docs/BUILDING.md`).
+
 **v0.19.0 (2026-12-14)**: roadmap round 2, items 13-16, 18-22 and 24 (see `docs/ROADMAP.md`). Shipped: the App.tsx split into hooks, the interactive Dashboard, the scene index, tag tooltips and tag-name completion, Update Story So Far, Close scene, reading mode, story export to Markdown and PDF, and the welcome screen with the sample campaign. The Chaos Factor and its random events were removed (Sybyl is system-agnostic), and item 17 (meaning tables) was dropped. Confirmed live by the user in `tauri dev`: items 24, 13, 18-20, 16 and 21. Items 14, 15, 22 and the Chaos Factor removal are covered by tests only. Next: item 23 (translatable UI).
 
 
