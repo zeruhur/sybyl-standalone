@@ -26,11 +26,12 @@ interface PlayComposerProps {
   onExpandScene: () => void;
   onWhatNow: () => void;
   onWhatCanIDo: () => void;
+  onCloseScene: () => void;
   onMoreCommands: () => void;
 }
 
 const PlayComposer = forwardRef<PlayComposerHandle, PlayComposerProps>(function PlayComposer(
-  { disabled, loading, hasSelection, onSubmit, onExpandScene, onWhatNow, onWhatCanIDo, onMoreCommands },
+  { disabled, loading, hasSelection, onSubmit, onExpandScene, onWhatNow, onWhatCanIDo, onCloseScene, onMoreCommands },
   ref
 ) {
   const [mode, setMode] = useState<ComposerMode>("oracle");
@@ -88,6 +89,9 @@ const PlayComposer = forwardRef<PlayComposerHandle, PlayComposerProps>(function 
         </button>
         <button className="play-chip play-chip-quiet" onClick={onWhatCanIDo} disabled={busy} title="Suggest three actions the PC could take">
           What can I do?
+        </button>
+        <button className="play-chip play-chip-quiet" onClick={onCloseScene} disabled={busy} title="Review open threads and the Chaos Factor at the end of a scene">
+          Close scene
         </button>
         <button className="play-chip play-chip-quiet" onClick={onMoreCommands} disabled={busy} title="All commands (Ctrl+K)">
           More…

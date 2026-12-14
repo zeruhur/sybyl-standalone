@@ -29,9 +29,7 @@ function displayValue(fm: NoteFrontMatter, key: keyof NoteFrontMatter): string {
   // Always has an effective value (the default until set), which is what the Toolkit oracle uses.
   if (key === "chaos_factor") return String(normalizeChaosFactor(fm.chaos_factor));
   if (key === "story_so_far" && fm.story_so_far && fm.story_so_far_through) {
-    return `${fm.story_so_far}
-
-(through ${fm.story_so_far_through})`;
+    return `${fm.story_so_far}\n\n(through ${fm.story_so_far_through})`;
   }
   return fm[key] ? String(fm[key]) : "—";
 }

@@ -18,6 +18,9 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
   replayed from the whole log.
 - While typing a tag's name, the editor suggests names already used for that type, so a typo
   doesn't create a second NPC.
+- **Close scene** (a composer button, and Close Scene in the palette) reviews the end of a scene:
+  keep, close or change each open thread, and nudge the Chaos Factor down or up. Only what you pick
+  changes; thread changes are logged as tags.
 - **Update Story So Far** (command palette) keeps a running summary of finished scenes in the
   note, and every AI request now includes it, so the AI keeps track of the plot of a long campaign
   even though it reads only the end of the log. The summary is shown in the Info tab and can be

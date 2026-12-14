@@ -244,8 +244,18 @@ Structural / non-AI commands:
 | New Session Header | Inserts a new `## Session N` break with date/duration/recap |
 | Edit Campaign Info | Edits a note's campaign frontmatter fields, including Campaign/One-shot type |
 | Insert Scene Template | Inserts a bare scene skeleton for manual, non-AI play |
+| Close Scene | End-of-scene review: close or change open threads and adjust the Chaos Factor (also the composer's **Close scene** button) |
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
+
+### Closing a scene
+
+**Close scene** (in the composer, or Close Scene in the palette) opens a short review for the end of
+a scene. Each open thread can be kept, closed, or moved to another state you type, and the Chaos
+Factor can go down one, stay, or go up one. Nothing changes until you confirm, and only what you
+picked changes: each thread change is logged at the end of the note
+(`[Thread:Escape|Open>Closed]`), and the Chaos Factor is saved with the note like any other change
+to it.
 
 ### Story so far
 

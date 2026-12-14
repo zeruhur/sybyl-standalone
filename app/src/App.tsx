@@ -24,6 +24,10 @@ import StatusToast from "./components/StatusToast";
 import { HeadingPickerHandle } from "./components/HeadingPicker";
 import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboard, ListTree, Menu, Moon, Search, Settings, Sun } from "lucide-react";
 import SceneIndexPanel, { SceneIndexHandle } from "./components/SceneIndexPanel";
+import CloseSceneModal from "./components/CloseSceneModal";
+import { extractDashboard, ThreadState } from "./lib/lonelog/dashboard";
+import { extractOutline, sceneAtLine } from "./lib/lonelog/outline";
+import { normalizeChaosFactor } from "./lib/toolkit/oracleEngine";
 import { VaultFile } from "./lib/types";
 import { useStatus } from "./hooks/useStatus";
 import { useSettings } from "./hooks/useSettings";
@@ -79,6 +83,8 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("toolkit");
   const [userGuideOpen, setUserGuideOpen] = useState(false);
+  // The end-of-scene review, with the scene and open threads as they were when it opened.
+  const [closeScene, setCloseScene] = useState<{ sceneLabel?: string; threads: ThreadState[] } | null>(null);
   const [version, setVersion] = useState("");
 
   const note = useActiveNote({ vault, settings, status, onSelect: () => setSidebarOpen(false) });
@@ -143,6 +149,17 @@ export default function App() {
     }
   }
 
+  function openCloseScene() {
+    if (!activeFileRef.current || loading) return;
+    const doc = note.currentDoc();
+    const view = note.editorViewRef.current;
+    const cursorLine = view ? view.state.doc.lineAt(view.state.selection.main.head).number : doc.split("\n").length;
+    setCloseScene({
+      sceneLabel: sceneAtLine(extractOutline(doc), cursorLine)?.label,
+      threads: extractDashboard(doc).threads.filter((t) => t.state.toLowerCase() !== "closed")
+    });
+  }
+
   function confirmDeleteNote() {
     const target = deleteTarget;
     setDeleteTarget(null);
@@ -158,6 +175,7 @@ export default function App() {
     { id: "adventure-seed", label: "Adventure Seed", run: play.cmdAdventureSeed },
     { id: "what-now", label: "What Now", run: () => void play.cmdWhatNow() },
     { id: "what-can-i-do", label: "What Can I Do", run: () => void play.cmdWhatCanIDo() },
+    { id: "close-scene", label: "Close Scene", run: openCloseScene },
     { id: "update-story-so-far", label: "Update Story So Far", run: () => void play.cmdUpdateStorySoFar() },
     { id: "insert-campaign-header", label: "Insert Campaign Header", run: play.cmdInsertCampaignHeader },
     { id: "new-session-header", label: "New Session Header", run: play.cmdNewSessionHeader },
@@ -341,6 +359,7 @@ export default function App() {
                   onExpandScene={() => void play.cmdExpandScene("end-of-note")}
                   onWhatNow={() => void play.cmdWhatNow("end-of-note")}
                   onWhatCanIDo={() => void play.cmdWhatCanIDo("end-of-note")}
+                  onCloseScene={openCloseScene}
                   onMoreCommands={() => setPaletteOpen(true)}
                 />
               </>
@@ -445,6 +464,18 @@ export default function App() {
           snapshots={note.snapshots}
           onRestore={note.restoreSnapshot}
           onClose={note.closeVersionHistory}
+        />
+      )}
+      {closeScene && activeFile && (
+        <CloseSceneModal
+          sceneLabel={closeScene.sceneLabel}
+          openThreads={closeScene.threads}
+          chaosFactor={normalizeChaosFactor(activeFile.fm.chaos_factor)}
+          onConfirm={(result) => {
+            setCloseScene(null);
+            void play.applySceneClose(result);
+          }}
+          onCancel={() => setCloseScene(null)}
         />
       )}
       {userGuideOpen && <UserGuideModal onClose={() => setUserGuideOpen(false)} />}

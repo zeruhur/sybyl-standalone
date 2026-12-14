@@ -13,7 +13,8 @@ import {
   formatSuggestConsequence,
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
-import { CounterType, newElementTag } from "../lib/lonelog/tagActions";
+import { CounterType, newElementTag, threadStateTag } from "../lib/lonelog/tagActions";
+import type { SceneCloseResult } from "../components/CloseSceneModal";
 import { buildSummaryPrompt, nextSummaryChunk } from "../lib/lonelog/storySummary";
 import { normalizeChaosFactor } from "../lib/toolkit/oracleEngine";
 import { NoteFrontMatter, SybylSettings } from "../lib/types";
@@ -322,6 +323,22 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     );
   }
 
+  /** Applies an end-of-scene review: logs each thread change as one tag per line, and saves a new
+   * Chaos Factor if it changed. */
+  async function applySceneClose(result: SceneCloseResult) {
+    const file = activeFileRef.current;
+    if (!file) return;
+    const lines = result.threadChanges.map((c) => threadStateTag(c.name, c.from, c.to));
+    if (lines.length && !appendLine(lines.join("\n"))) return;
+    const before = normalizeChaosFactor(file.fm.chaos_factor);
+    if (result.chaosFactor !== before) await note.updateActiveFrontmatter({ chaos_factor: result.chaosFactor });
+    const parts = [
+      lines.length ? `${lines.length} thread${lines.length === 1 ? "" : "s"} updated` : "",
+      result.chaosFactor !== before ? `Chaos Factor ${before} → ${result.chaosFactor}` : ""
+    ].filter(Boolean);
+    status.flashStatus(parts.length ? `Scene closed: ${parts.join(", ")}.` : "Scene closed. Nothing changed.");
+  }
+
   /** Extends the story-so-far summary with the scenes closed since it was last updated (every scene
    * before the current one). Sent as a raw generation: the summary prompt carries the log itself. */
   async function cmdUpdateStorySoFar() {
@@ -411,6 +428,7 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     cmdInsertQuickScene,
     cmdNewElement,
     cmdUpdateStorySoFar,
+    applySceneClose,
     appendLine,
     handleComposerSubmit,
     hasSelection: () => selectedText() !== ""
