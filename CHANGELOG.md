@@ -12,6 +12,12 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
   end of the log (`[Clock:Alarm+1]`, `[Thread:Escape|Open>Closed]`, `[PC:Alex|HP-1]`), so the log
   stays the only record and Ctrl+Z undoes a click. A **+** next to each section title starts a new
   thread, clock, track or timer.
+- A **Scenes** tab in the side panel lists the note's sessions and scenes. Click one to jump to
+  it; the scene you're in is highlighted.
+- Hovering a tag in the editor (`[N:Jonah]`, `[Clock:Alarm]`…) shows the element's current state,
+  replayed from the whole log.
+- While typing a tag's name, the editor suggests names already used for that type, so a typo
+  doesn't create a second NPC.
 - The Dashboard has a Characters section with each PC's numeric stats, and always shows the Timers
   section.
 

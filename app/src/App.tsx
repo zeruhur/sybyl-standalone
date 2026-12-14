@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import Editor from "./components/Editor";
 import Sidebar from "./components/Sidebar";
@@ -22,7 +22,8 @@ import NoteMenu from "./components/NoteMenu";
 import SelectionBubble, { SelectionBubbleHandle } from "./components/SelectionBubble";
 import StatusToast from "./components/StatusToast";
 import { HeadingPickerHandle } from "./components/HeadingPicker";
-import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboard, Menu, Moon, Search, Settings, Sun } from "lucide-react";
+import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboard, ListTree, Menu, Moon, Search, Settings, Sun } from "lucide-react";
+import SceneIndexPanel, { SceneIndexHandle } from "./components/SceneIndexPanel";
 import { VaultFile } from "./lib/types";
 import { useStatus } from "./hooks/useStatus";
 import { useSettings } from "./hooks/useSettings";
@@ -92,6 +93,7 @@ export default function App() {
   const composerRef = useRef<PlayComposerHandle | null>(null);
   const bubbleRef = useRef<SelectionBubbleHandle | null>(null);
   const headingPickerRef = useRef<HeadingPickerHandle | null>(null);
+  const sceneIndexRef = useRef<SceneIndexHandle | null>(null);
   const bubbleFrame = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -124,8 +126,12 @@ export default function App() {
       bubbleFrame.current = undefined;
       bubbleRef.current?.update();
       headingPickerRef.current?.sync();
+      sceneIndexRef.current?.sync();
     });
   }
+
+  // Stable, so SceneIndexPanel's effect doesn't re-run on every App render.
+  const getEditorView = useCallback(() => note.editorViewRef.current, [note.editorViewRef]);
 
   /** Opens the side drawer on `tab`, or closes it if it's already showing that tab. */
   function toggleDrawer(tab: DrawerTab) {
@@ -244,6 +250,14 @@ export default function App() {
             </button>
             <button
               disabled={!activeFile}
+              className={drawerOpen && drawerTab === "scenes" ? "active" : undefined}
+              onClick={() => { toggleDrawer("scenes"); setCommandMenuOpen(false); }}
+              title="Sessions and scenes in this note"
+            >
+              <ListTree size={15} /> Scenes
+            </button>
+            <button
+              disabled={!activeFile}
               className={drawerOpen && drawerTab === "dashboard" ? "active" : undefined}
               onClick={() => { toggleDrawer("dashboard"); setCommandMenuOpen(false); }}
               title="Open threads, clocks, and tracks for this campaign"
@@ -342,6 +356,20 @@ export default function App() {
             onClose={() => setDrawerOpen(false)}
             panes={[
               { id: "toolkit", label: "Toolkit", content: vaultPath ? <ToolkitPanel {...toolkit} /> : null },
+              {
+                id: "scenes",
+                label: "Scenes",
+                content: activeFile ? (
+                  <SceneIndexPanel
+                    ref={sceneIndexRef}
+                    body={body}
+                    getView={getEditorView}
+                    onJumped={() => {
+                      if (window.matchMedia("(max-width: 720px)").matches) setDrawerOpen(false);
+                    }}
+                  />
+                ) : null
+              },
               { id: "dashboard", label: "Dashboard", content: activeFile ? (
                   <DashboardPanel
                     body={body}

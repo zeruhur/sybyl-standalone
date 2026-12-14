@@ -13,6 +13,7 @@ see [`BUILDING.md`](BUILDING.md).
 - [The editor](#the-editor)
 - [Playing: the composer](#playing-the-composer)
 - [The side panel](#the-side-panel)
+- [Scenes: the scene index](#scenes-the-scene-index)
 - [Campaign Info panel](#campaign-info-panel)
 - [Dashboard: threads, clocks, tracks](#dashboard-threads-clocks-tracks)
 - [Version history](#version-history)
@@ -88,6 +89,16 @@ text. They work whether or not the toolbar is showing.
 a whole: **Edit campaign info**, **Save snapshot**, **Version history**, **Export…** and
 **Delete note…**. The sidebar only holds vault-level actions (New Note, Import, Change vault).
 
+### Tag help
+
+Hover over a tag such as `[N:Jonah]` or `[Clock:Alarm]` to see that element's current state, replayed
+from the whole log: an NPC's tags, a clock's `3/6`, a thread's state. It's the same state the
+Dashboard and the AI see.
+
+While you type a tag's name, the editor suggests the names already used for that type: after `[N:`
+it lists your NPCs, after `[L:` your locations, after `[Thread:` your threads, and so on. Pick one
+with the arrow keys and Enter, so a typo doesn't start a second Jonah.
+
 ## Playing: the composer
 
 The input line under the editor is the fastest way to play. Its first character picks what happens,
@@ -118,11 +129,18 @@ so a failed or cancelled request doesn't lose what you typed.
 
 ## The side panel
 
-**Toolkit**, **Dashboard** and **Info** in the command bar open one panel beside the editor, with a
+**Toolkit**, **Scenes**, **Dashboard** and **Info** in the command bar open one panel beside the editor, with a
 tab for each. Clicking the button for the tab that's already showing closes the panel. Switching
 tabs doesn't reset anything: a Toolkit roll result is still there when you come back from the
 Dashboard. On narrow screens the panel slides up from the bottom instead, and tapping outside it
 closes it.
+
+## Scenes: the scene index
+
+The **Scenes** tab of the side panel lists the note's sessions and scenes in order: every
+`## Session N` (or analog `=== Session N ===`) heading and every scene header such as
+`### S3 *Dark alley*` or `T2-S1 *City archives*`. Click one to move the cursor there and scroll it to
+the top of the editor. The scene the cursor is in is highlighted, and the list updates as you type.
 
 ## Campaign Info panel
 
