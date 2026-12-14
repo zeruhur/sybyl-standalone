@@ -9,27 +9,23 @@ export interface ThreadChange {
 
 export interface SceneCloseResult {
   threadChanges: ThreadChange[];
-  chaosFactor: number;
 }
 
 interface CloseSceneModalProps {
   /** The scene being closed (`S7`), if the cursor is in one. */
   sceneLabel?: string;
   openThreads: ThreadState[];
-  chaosFactor: number;
   onConfirm: (result: SceneCloseResult) => void;
   onCancel: () => void;
 }
 
 type ThreadChoice = "keep" | "close" | "other";
 
-/** End-of-scene review: each open thread kept, closed or moved to another state, and the Chaos
- * Factor nudged. Nothing changes unless the player picks it. */
-export default function CloseSceneModal({ sceneLabel, openThreads, chaosFactor, onConfirm, onCancel }: CloseSceneModalProps) {
+/** End-of-scene review: each open thread kept, closed or moved to another state. Nothing changes
+ * unless the player picks it. */
+export default function CloseSceneModal({ sceneLabel, openThreads, onConfirm, onCancel }: CloseSceneModalProps) {
   const [choices, setChoices] = useState<Record<string, ThreadChoice>>({});
   const [otherStates, setOtherStates] = useState<Record<string, string>>({});
-  const [cfStep, setCfStep] = useState(0);
-  const nextCf = Math.min(9, Math.max(1, chaosFactor + cfStep));
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,7 +35,7 @@ export default function CloseSceneModal({ sceneLabel, openThreads, chaosFactor, 
       const to = choice === "close" ? "Closed" : choice === "other" ? (otherStates[thread.name] ?? "").trim() : "";
       if (to && to !== thread.state) threadChanges.push({ name: thread.name, from: thread.state, to });
     }
-    onConfirm({ threadChanges, chaosFactor: nextCf });
+    onConfirm({ threadChanges });
   }
 
   return (
@@ -75,23 +71,6 @@ export default function CloseSceneModal({ sceneLabel, openThreads, chaosFactor, 
               </div>
             );
           })}
-
-          <h3>Chaos Factor</h3>
-          <div className="close-scene-cf" role="radiogroup" aria-label="Chaos Factor change">
-            {[-1, 0, 1].map((step) => (
-              <button
-                type="button"
-                key={step}
-                role="radio"
-                aria-checked={cfStep === step}
-                className={cfStep === step ? "active" : undefined}
-                onClick={() => setCfStep(step)}
-              >
-                {step === 0 ? `Keep ${chaosFactor}` : `${step > 0 ? "+1" : "−1"} → ${Math.min(9, Math.max(1, chaosFactor + step))}`}
-              </button>
-            ))}
-          </div>
-          <p className="close-scene-hint">Lower it if the scene went the PC's way, raise it if it got out of hand.</p>
 
           <div className="modal-actions">
             <button type="button" onClick={onCancel}>Cancel</button>

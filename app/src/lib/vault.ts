@@ -166,7 +166,7 @@ export function writeVaultFile(
 ): Promise<void> {
   // Writes to one note run one at a time. Overlapping, a second write's check could read the first
   // one's content off disk before knownContent caught up, and report Sybyl's own write as an
-  // outside change (e.g. clicking the Chaos Factor spinner quickly, or autosave meeting a
+  // outside change (e.g. several quick Dashboard clicks, or autosave meeting a
   // frontmatter patch).
   const previous = writeQueue.get(path) ?? Promise.resolve();
   const next = previous.catch(() => {}).then(() => writeNow(path, fm, body, options));

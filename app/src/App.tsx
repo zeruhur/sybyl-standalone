@@ -27,7 +27,6 @@ import SceneIndexPanel, { SceneIndexHandle } from "./components/SceneIndexPanel"
 import CloseSceneModal from "./components/CloseSceneModal";
 import { extractDashboard, ThreadState } from "./lib/lonelog/dashboard";
 import { extractOutline, sceneAtLine } from "./lib/lonelog/outline";
-import { normalizeChaosFactor } from "./lib/toolkit/oracleEngine";
 import { VaultFile } from "./lib/types";
 import { useStatus } from "./hooks/useStatus";
 import { useSettings } from "./hooks/useSettings";
@@ -470,10 +469,9 @@ export default function App() {
         <CloseSceneModal
           sceneLabel={closeScene.sceneLabel}
           openThreads={closeScene.threads}
-          chaosFactor={normalizeChaosFactor(activeFile.fm.chaos_factor)}
           onConfirm={(result) => {
             setCloseScene(null);
-            void play.applySceneClose(result);
+            play.applySceneClose(result);
           }}
           onCancel={() => setCloseScene(null)}
         />

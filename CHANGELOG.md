@@ -6,6 +6,14 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+### Removed
+- The Chaos Factor, and the random events it triggered, are gone from the Toolkit oracle, Edit
+  Campaign Info and the Info tab. They came from one particular oracle system (Mythic), and Sybyl
+  is meant to work with any game. The oracle now rolls under the likelihood alone. A note that
+  already has a `chaos_factor` keeps it, unused. To keep tracking a chaos factor, use a tag such as
+  `[Timer:Chaos 5]`, which the Dashboard can raise and lower (see "Using another oracle system" in
+  the User Guide).
+
 ### Added
 - The Dashboard can change state, not just show it. **−**/**+** on a clock, track or timer, **Close**/
   **Reopen** on a thread and **−**/**+** on a character's stats each write the matching tag at the
@@ -18,9 +26,11 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
   replayed from the whole log.
 - While typing a tag's name, the editor suggests names already used for that type, so a typo
   doesn't create a second NPC.
-- **Close scene** (a composer button, and Close Scene in the palette) reviews the end of a scene:
-  keep, close or change each open thread, and nudge the Chaos Factor down or up. Only what you pick
-  changes; thread changes are logged as tags.
+- **Close scene** (a composer button, and Close Scene in the palette) reviews the open threads at
+  the end of a scene: keep, close or change each one. Only what you pick changes, and each change
+  is logged as a tag.
+- The User Guide explains how to play with another oracle system, such as Mythic, using the dice
+  roller, timer tags and your own tables.
 - **Update Story So Far** (command palette) keeps a running summary of finished scenes in the
   note, and every AI request now includes it, so the AI keeps track of the plot of a long campaign
   even though it reads only the end of the log. The summary is shown in the Info tab and can be

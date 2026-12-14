@@ -7,7 +7,7 @@ import { addLogEntry, ToolkitLogEntry } from "../lib/toolkit/history";
 import { loadCustomDeckState, loadDeckState, saveCustomDeckState, saveDeckState } from "../lib/toolkit/deckState";
 import { listTableFiles, parseTableEntries, readTableFile, rollTable, TableFile } from "../lib/toolkit/tables";
 import { parseInlineTables, rollInlineTable, tableDisplayName } from "../lib/lonelog/inlineTables";
-import { askOracle, formatOracleResult, normalizeChaosFactor, ORACLE_LIKELIHOODS } from "../lib/toolkit/oracleEngine";
+import { askOracle, formatOracleResult, ORACLE_LIKELIHOODS } from "../lib/toolkit/oracleEngine";
 import {
   createCustomDeckSession,
   CustomDeckSession,
@@ -22,7 +22,7 @@ import { ActiveNote } from "./useActiveNote";
 import { errorMessage, StatusApi } from "./useStatus";
 
 /** The Toolkit drawer: offline dice, oracle, cards, words, cut-up and tables. Works with no note
- * open; card decks and the Chaos Factor are saved with the open note when there is one. Returns
+ * open; card decks are saved with the open note when there is one. Returns
  * ToolkitPanel's props. */
 export function useToolkit(options: { vaultPath: string | null; note: ActiveNote; status: StatusApi }): ToolkitPanelProps {
   const { vaultPath, note, status } = options;
@@ -33,7 +33,6 @@ export function useToolkit(options: { vaultPath: string | null; note: ActiveNote
   const [customDeckSession, setCustomDeckSession] = useState<CustomDeckSession | null>(null);
   const [tableFiles, setTableFiles] = useState<TableFile[]>([]);
   const [deckFolders, setDeckFolders] = useState<DeckFolder[]>([]);
-  const [oracleChaosFactor, setOracleChaosFactor] = useState(5);
   const [toolkitLog, setToolkitLog] = useState<ToolkitLogEntry[]>([]);
   // Tables defined in the open note's own text (Lonelog v1.7 §4.3.1-4.3.2).
   const noteTables = useMemo(() => parseInlineTables(note.body), [note.body]);
@@ -99,16 +98,11 @@ export function useToolkit(options: { vaultPath: string | null; note: ActiveNote
     }
   }
 
-  /** The oracle's Chaos Factor: the open note's own (saved as `chaos_factor`), or a session-only
-   * value while no note is open. */
-  const chaosFactor = activeFile ? normalizeChaosFactor(activeFile.fm.chaos_factor) : oracleChaosFactor;
-
   return {
     deckSession,
     tableFiles,
     canInsert: !!activeFile,
     noteTables: activeFile ? noteTables.map((t) => t.name) : [],
-    chaosFactor,
     deckFolders,
     customDeckSession,
     log: toolkitLog,
@@ -187,19 +181,8 @@ export function useToolkit(options: { vaultPath: string | null; note: ActiveNote
       }
     },
 
-    onSetChaosFactor(value: number) {
-      // The number input reports transient values while typing (empty, 0, 12...); keep only valid ones.
-      if (!Number.isInteger(value) || value < 1 || value > 9) return;
-      if (!activeFileRef.current) {
-        setOracleChaosFactor(value);
-        return;
-      }
-      if (value === chaosFactor) return;
-      note.updateActiveFrontmatter({ chaos_factor: value }).catch(reportError(""));
-    },
-
     onAskOracle(likelihoodId: string) {
-      const result = askOracle(likelihoodId, chaosFactor);
+      const result = askOracle(likelihoodId);
       if (!result) {
         flashStatus(`Sybyl: unknown oracle likelihood "${likelihoodId}".`);
         return undefined;

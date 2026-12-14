@@ -244,18 +244,16 @@ Structural / non-AI commands:
 | New Session Header | Inserts a new `## Session N` break with date/duration/recap |
 | Edit Campaign Info | Edits a note's campaign frontmatter fields, including Campaign/One-shot type |
 | Insert Scene Template | Inserts a bare scene skeleton for manual, non-AI play |
-| Close Scene | End-of-scene review: close or change open threads and adjust the Chaos Factor (also the composer's **Close scene** button) |
+| Close Scene | End-of-scene review: close or change open threads (also the composer's **Close scene** button) |
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
 
 ### Closing a scene
 
 **Close scene** (in the composer, or Close Scene in the palette) opens a short review for the end of
-a scene. Each open thread can be kept, closed, or moved to another state you type, and the Chaos
-Factor can go down one, stay, or go up one. Nothing changes until you confirm, and only what you
-picked changes: each thread change is logged at the end of the note
-(`[Thread:Escape|Open>Closed]`), and the Chaos Factor is saved with the note like any other change
-to it.
+a scene. Each open thread can be kept, closed, or moved to another state you type. Nothing changes
+until you confirm, and only what you picked changes: each thread change is logged at the end of
+the note (`[Thread:Escape|Open>Closed]`).
 
 ### Story so far
 
@@ -312,11 +310,10 @@ set of offline, deterministic tools — none of them call an AI provider:
   `4d6sd`), dropping both ends (`4d10dh1dl2`), arithmetic (`(1d6+2)*3`, `2d10/d20`, `3d(2*6)`),
   and group rolls: `{d8!, d6!}kh1` keeps the higher of a Savage Worlds trait die and Wild Die,
   `{3d20+5}>40` counts the sub-rolls that beat 40.
-- **Oracle** — a deterministic Yes/No oracle: pick a likelihood (Impossible…Certain) and a
-  1–9 Chaos Factor, and it rolls 1d100 against a computed threshold, flagging exceptional results
-  and random events. The Chaos Factor is saved with the open note (as `chaos_factor` in its
-  frontmatter, also shown in Campaign Info and editable there), so each campaign keeps its own. It starts at 5 and
-  only changes when you change it. With no note open, it applies to the current session only.
+- **Oracle** — a neutral Yes/No oracle: pick a likelihood (Impossible 5% … Certain 95%) and it
+  rolls 1d100 under it. The answer reads "Yes, and…", "Yes, but…", "No, but…" or "No, and…", and
+  the outer tenth of each side is exceptional. It follows no particular game's procedure; to use
+  your game's own oracle, see [Using another oracle system](#using-another-oracle-system).
 - **Cards** — standard 52-card or full Tarot deck with a draw/discard pile that auto-reshuffles
   when empty; Tarot reversals are decided per draw. Each note keeps its own deck, saved in a hidden
   `.deck-state/` folder in your vault, so a campaign's shuffle is still there after a restart.
@@ -346,10 +343,24 @@ Every result has its own **Insert** button, which inserts at the editor cursor a
 | Tool | Inserts |
 |---|---|
 | Dice | `d: 2d6+3=12` (add `-> outcome` if the roll decides something) |
-| Oracle | `d: Oracle (50/50, CF 4) d100=40 vs 45 -> Yes, but...`, plus a `tbl: Random Event` block when one triggers |
+| Oracle | `d: Oracle (50/50) d100=40 vs 50 -> Yes, but...` |
 | Cards | `tbl: draw=Qs` and the deck's state, `[Deck:Standard|×51|out:+Qs]`; Reshuffle gives `[Deck:Standard|×52|out:none]` |
 | Words | `tbl: Noun -> lantern` |
 | Tables | `tbl: Forest Encounter d6=5 -> Traveler on the road`, or `tbl: Loot -> A broken sword` for a weighted file table |
+
+### Using another oracle system
+
+Sybyl doesn't build in any particular game's oracle procedure. Everything a system such as Mythic
+Game Master Emulator needs can be done with the general tools and plain Lonelog notation, using
+the tables from your own copy of the game:
+
+| You need | Do it with |
+|---|---|
+| A fate question | Ask it (`? Is the door locked?`), roll with the composer (`d: Fate d100`) or the Toolkit's Dice tab, look the roll up in your game's chart, and log the answer (`-> Yes`) |
+| A running value such as a chaos factor | A timer tag, `[Timer:Chaos 5]`. The Dashboard's **−**/**+** adjust it, and the AI sees its value with the rest of the scene |
+| A scene check against that value | `d: Scene check d10 vs 5`; the composer rolls it, and you log what it means |
+| Event, meaning or other tables | Your own table files in `<vault>/tables/`, or a table written in the note (`tbl: Name (d6)` with numbered entries), rolled from the Toolkit's Tables tab |
+| Lists of threads and characters | `[Thread:]` and `[N:]` tags. The Dashboard lists the threads, and **Close scene** reviews them at the end of a scene |
 
 ## Sources and rules grounding
 

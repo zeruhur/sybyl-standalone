@@ -16,7 +16,6 @@ import {
 import { CounterType, newElementTag, threadStateTag } from "../lib/lonelog/tagActions";
 import type { SceneCloseResult } from "../components/CloseSceneModal";
 import { buildSummaryPrompt, nextSummaryChunk } from "../lib/lonelog/storySummary";
-import { normalizeChaosFactor } from "../lib/toolkit/oracleEngine";
 import { NoteFrontMatter, SybylSettings } from "../lib/types";
 import { ActiveNote } from "./useActiveNote";
 import { Generation } from "./useGeneration";
@@ -271,12 +270,6 @@ Keep it concise — 4 bullet points, one short sentence each.`;
         multiline: true,
         defaultValue: fm.story_so_far,
         placeholder: "Written by Update Story So Far, or by hand."
-      },
-      {
-        key: "chaos_factor",
-        label: "Chaos Factor (Toolkit oracle)",
-        defaultValue: String(normalizeChaosFactor(fm.chaos_factor)),
-        options: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: String(n), label: String(n) }))
       }
     ];
     openModal("Edit Campaign Info", fields, async (values) => {
@@ -289,12 +282,6 @@ Keep it concise — 4 bullet points, one short sentence each.`;
       patch.story_so_far = values.story_so_far?.trim() || undefined;
       // An emptied summary starts over from the first scene next time.
       if (!patch.story_so_far) patch.story_so_far_through = undefined;
-      // Written only when changed or already stored, so saving other fields doesn't add it to
-      // every note that has never touched the oracle.
-      const chaosFactor = normalizeChaosFactor(values.chaos_factor);
-      if (fm.chaos_factor !== undefined || chaosFactor !== normalizeChaosFactor(fm.chaos_factor)) {
-        patch.chaos_factor = chaosFactor;
-      }
       await note.updateActiveFrontmatter(patch);
       status.flashStatus("Campaign info updated.");
     });
@@ -323,20 +310,16 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     );
   }
 
-  /** Applies an end-of-scene review: logs each thread change as one tag per line, and saves a new
-   * Chaos Factor if it changed. */
-  async function applySceneClose(result: SceneCloseResult) {
-    const file = activeFileRef.current;
-    if (!file) return;
+  /** Applies an end-of-scene review: logs each thread change as one tag per line. */
+  function applySceneClose(result: SceneCloseResult) {
     const lines = result.threadChanges.map((c) => threadStateTag(c.name, c.from, c.to));
-    if (lines.length && !appendLine(lines.join("\n"))) return;
-    const before = normalizeChaosFactor(file.fm.chaos_factor);
-    if (result.chaosFactor !== before) await note.updateActiveFrontmatter({ chaos_factor: result.chaosFactor });
-    const parts = [
-      lines.length ? `${lines.length} thread${lines.length === 1 ? "" : "s"} updated` : "",
-      result.chaosFactor !== before ? `Chaos Factor ${before} → ${result.chaosFactor}` : ""
-    ].filter(Boolean);
-    status.flashStatus(parts.length ? `Scene closed: ${parts.join(", ")}.` : "Scene closed. Nothing changed.");
+    if (lines.length === 0) {
+      status.flashStatus("Scene closed. No thread changed.");
+      return;
+    }
+    if (appendLine(lines.join("\n"))) {
+      status.flashStatus(`Scene closed: ${lines.length} thread${lines.length === 1 ? "" : "s"} updated.`);
+    }
   }
 
   /** Extends the story-so-far summary with the scenes closed since it was last updated (every scene
