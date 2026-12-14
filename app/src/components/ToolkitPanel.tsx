@@ -29,7 +29,7 @@ function logTime(at: Date): string {
 /** Select-value prefix marking a table defined in the note rather than a vault file path. */
 const NOTE_TABLE = "note:";
 
-interface ToolkitPanelProps {
+export interface ToolkitPanelProps {
   deckSession: DeckSession | null;
   tableFiles: TableFile[];
   canInsert: boolean;

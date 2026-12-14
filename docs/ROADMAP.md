@@ -49,7 +49,7 @@ Suggested order: 24 first (split `App.tsx` before adding more handlers to it), t
 
 ### Engineering health
 
-24. **Split `App.tsx`.** It's about 2,050 lines. Move state and handlers into hooks (`useGeneration`, `useToolkit`, `useVaultState`, `useActiveNote`), so App only composes them. No behavior change; do it before items 13-16, which add more handlers to it.
+24. ~~**Split `App.tsx`.**~~ Done 2026-12-14. `App.tsx` went from about 2,050 lines to about 430: it composes hooks in `src/hooks/` (`useStatus`, `useSettings`, `useModals`, `useVaultState`, `useActiveNote`, `useGeneration`, `useToolkit`, `useFormatting`, `usePlayCommands`, `useSourceCommands`) and keeps only which panel or dialog is open. Pure generation helpers moved to `lib/generation.ts`, with tests. Two small behavior changes: the Toolkit's decks now load and reset from an effect on the open note's path, so closing a note (delete, or a conflict that closes it) also resets the custom image deck, which it didn't before; and table files and deck folders refresh from an effect on the vault path.
 25. **Provider tests for OpenAI, Gemini and Ollama.** Only Anthropic has request/stream tests today. Cover request shapes (reasoning-model parameters, `thinkingBudget`, source handling) and stream parsing with `src/test/stream.ts`.
 26. **Component tests.** Start with the components that hold logic: `PlayComposer`, `ConflictModal`, `ToolkitPanel`, `FileSwitcher`'s matching.
 
