@@ -45,7 +45,10 @@ Sybyl is a solo-TTRPG arbiter tool: a neutral, third-person-only assistant that 
   - `usePlayCommands` — `appendLine()` (adds a line at the end of the log through `lib/composer.ts`'s `appendLogLine`; used by the composer's log modes and the Dashboard's controls, whose tags come from `lib/lonelog/tagActions.ts`), `cmdNewElement()`, the play commands (`play*` actions shared by palette and composer, which pass a `Placement`), header/template/Edit Campaign Info commands, and the composer's `handleComposerSubmit`/`logComposerLine`.
   - `useSourceCommands` — Add Source File, remove source, Ask the Rules, Generate Character, Digest Source (prefer `game_context`, fall back to picking a source).
 
-## Current status (as of 2026-10-06)
+## Current status (as of 2026-12-14)
+
+**v0.19.0 (2026-12-14)**: roadmap round 2, items 13-16, 18-22 and 24 (see `docs/ROADMAP.md`). Shipped: the App.tsx split into hooks, the interactive Dashboard, the scene index, tag tooltips and tag-name completion, Update Story So Far, Close scene, reading mode, story export to Markdown and PDF, and the welcome screen with the sample campaign. The Chaos Factor and its random events were removed (Sybyl is system-agnostic), and item 17 (meaning tables) was dropped. The user live-tested each feature in `tauri dev`. Next: item 23 (translatable UI).
+
 
 **Roadmap items 7-10 (2026-10-06)**, version bumped 0.16.0 → 0.17.0. This is the first release with a `CHANGELOG.md` section as its GitHub release description (see "Changelog and releases" below). Its contents: the per-note Chaos Factor, editable in Edit Campaign Info; the Toolkit History tab; per-note card deck state (`.deck-state/`); the dice Part II first slice; and side panel tabs that no longer scroll sideways. Plus a fix: writes to one note are now queued, because overlapping writes raised false "changed outside Sybyl" conflicts. All of it was confirmed live by the user in `tauri dev` on 2026-10-06: the Chaos Factor, compound/min/re-roll dice, the History tab, the side panel chips, and a deck surviving a restart.
 

@@ -6,13 +6,10 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
-### Removed
-- The Chaos Factor, and the random events it triggered, are gone from the Toolkit oracle, Edit
-  Campaign Info and the Info tab. They came from one particular oracle system (Mythic), and Sybyl
-  is meant to work with any game. The oracle now rolls under the likelihood alone. A note that
-  already has a `chaos_factor` keeps it, unused. To keep tracking a chaos factor, use a tag such as
-  `[Timer:Chaos 5]`, which the Dashboard can raise and lower (see "Using another oracle system" in
-  the User Guide).
+## v0.19.0 - 2026-12-14
+
+An interactive Dashboard, scene tools, reading mode with story export to PDF and Markdown, and a
+welcome screen with a sample campaign. The Chaos Factor is gone: Sybyl works with any oracle system.
 
 ### Added
 - A welcome screen for new players. In an empty vault it offers a **sample campaign**, *The Salt
@@ -46,6 +43,14 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
   edited in Edit Campaign Info.
 - The Dashboard has a Characters section with each PC's numeric stats, and always shows the Timers
   section.
+
+### Removed
+- The Chaos Factor, and the random events it triggered, are gone from the Toolkit oracle, Edit
+  Campaign Info and the Info tab. They came from one particular oracle system (Mythic), and Sybyl
+  is meant to work with any game. The oracle now rolls under the likelihood alone. A note that
+  already has a `chaos_factor` keeps it, unused. To keep tracking a chaos factor, use a tag such as
+  `[Timer:Chaos 5]`, which the Dashboard can raise and lower (see "Using another oracle system" in
+  the User Guide).
 
 ## v0.18.0 - 2026-11-16
 
