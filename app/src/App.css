@@ -578,6 +578,8 @@ html, body, #root {
 }
 
 .dashboard-thread-name {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -586,6 +588,59 @@ html, body, #root {
 .dashboard-thread-state {
   flex-shrink: 0;
   font-size: 11px;
+  align-self: center;
+}
+
+.dashboard-thread-row {
+  align-items: center;
+}
+
+.dashboard-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.dashboard-section-header h4 {
+  margin: 0;
+}
+
+.dashboard-section-header .icon-button,
+.dashboard-steps .icon-button {
+  padding: 2px;
+  min-width: 0;
+  min-height: 0;
+  line-height: 0;
+}
+
+.dashboard-steps {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.dashboard-progress-value {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-thread-action {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 1px 8px;
+}
+
+.dashboard-pc {
+  margin-bottom: 10px;
+}
+
+.dashboard-pc-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
 }
 
 .dashboard-thread-open {
@@ -612,6 +667,7 @@ html, body, #root {
 .dashboard-progress-label {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 12px;
   margin-bottom: 4px;
 }

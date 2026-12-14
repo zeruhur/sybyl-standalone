@@ -13,6 +13,7 @@ import {
   formatSuggestConsequence,
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
+import { CounterType, newElementTag } from "../lib/lonelog/tagActions";
 import { normalizeChaosFactor } from "../lib/toolkit/oracleEngine";
 import { NoteFrontMatter, SybylSettings } from "../lib/types";
 import { ActiveNote } from "./useActiveNote";
@@ -309,16 +310,38 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     );
   }
 
-  /** Composer `d:`/`tbl:`/`=>` lines: logged at the end of the note as written (a `d:`/`tbl:`
-   * dice expression without a result is rolled first), with no AI call. */
-  function logComposerLine(intent: ComposerIntent): boolean {
+  /** Adds a line to the end of the log, joining the code block the log ends in (see
+   * appendLogLine). Used by the composer's log modes and the Dashboard; no AI call. */
+  function appendLine(line: string): boolean {
     const view = editorViewRef.current;
-    if (!activeFileRef.current || !view) return false;
-    const change = appendLogLine(note.currentDoc(), buildLogLine(intent), lonelogOpts().wrapInCodeBlock);
-    // Cursor after the new line, scrolled into view; focus stays in the composer for the next line.
+    if (!activeFileRef.current || !view || generation.loading) return false;
+    const change = appendLogLine(note.currentDoc(), line, lonelogOpts().wrapInCodeBlock);
+    // Cursor after the new line, scrolled into view; focus stays where it was (composer, Dashboard).
     view.dispatch({ changes: change, selection: { anchor: change.from + change.insert.length }, scrollIntoView: true });
     note.syncFromView(view);
     return true;
+  }
+
+  /** Composer `d:`/`tbl:`/`=>` lines: logged as written (a `d:`/`tbl:` dice expression without a
+   * result is rolled first). */
+  function logComposerLine(intent: ComposerIntent): boolean {
+    return appendLine(buildLogLine(intent));
+  }
+
+  /** Asks for a new thread, clock, track or timer, then logs its opening tag. */
+  function cmdNewElement(type: CounterType | "Thread") {
+    const fields: PromptField[] = [{ key: "name", label: "Name" }];
+    if (type === "Clock" || type === "Track") fields.push({ key: "size", label: "Segments", defaultValue: type === "Clock" ? "6" : "8" });
+    if (type === "Timer") fields.push({ key: "size", label: "Starts at", defaultValue: "3" });
+    openModal(`New ${type.toLowerCase()}`, fields, (values) => {
+      const tag = newElementTag(type, values.name ?? "", values.size === undefined ? undefined : Number(values.size));
+      if (!tag) {
+        status.flashStatus(type === "Thread" ? "Sybyl: a thread needs a name." : `Sybyl: a ${type.toLowerCase()} needs a name and a whole-number size.`);
+        return;
+      }
+      closeModal();
+      appendLine(tag);
+    });
   }
 
   /** The play composer appends to the end of the log (it's the "next line" of play); only a blank
@@ -356,6 +379,8 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     cmdNewSessionHeader,
     cmdEditCampaignInfo,
     cmdInsertQuickScene,
+    cmdNewElement,
+    appendLine,
     handleComposerSubmit,
     hasSelection: () => selectedText() !== ""
   };

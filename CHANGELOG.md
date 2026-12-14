@@ -6,6 +6,15 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+### Added
+- The Dashboard can change state, not just show it. **−**/**+** on a clock, track or timer, **Close**/
+  **Reopen** on a thread and **−**/**+** on a character's stats each write the matching tag at the
+  end of the log (`[Clock:Alarm+1]`, `[Thread:Escape|Open>Closed]`, `[PC:Alex|HP-1]`), so the log
+  stays the only record and Ctrl+Z undoes a click. A **+** next to each section title starts a new
+  thread, clock, track or timer.
+- The Dashboard has a Characters section with each PC's numeric stats, and always shows the Timers
+  section.
+
 ## v0.18.0 - 2026-11-16
 
 Sybyl now follows Lonelog v1.7 and the v1.1 Dice and Cards add-ons.

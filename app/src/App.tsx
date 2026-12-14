@@ -342,7 +342,14 @@ export default function App() {
             onClose={() => setDrawerOpen(false)}
             panes={[
               { id: "toolkit", label: "Toolkit", content: vaultPath ? <ToolkitPanel {...toolkit} /> : null },
-              { id: "dashboard", label: "Dashboard", content: activeFile ? <DashboardPanel body={body} /> : null },
+              { id: "dashboard", label: "Dashboard", content: activeFile ? (
+                  <DashboardPanel
+                    body={body}
+                    disabled={loading}
+                    onLog={(line) => void play.appendLine(line)}
+                    onNewElement={play.cmdNewElement}
+                  />
+                ) : null },
               {
                 id: "info",
                 label: "Info",

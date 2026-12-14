@@ -135,9 +135,11 @@ button runs the Edit Campaign Info command.
 ## Dashboard: threads, clocks, tracks
 
 Click **Dashboard** in the command bar (needs an open note) to open the side panel's Dashboard
-tab, showing every `[Thread:]`, `[Clock:]`, `[Track:]` and `[Timer:]` tag in the current note,
-aggregated live as you type:
+tab, showing every `[PC:]`, `[Thread:]`, `[Clock:]`, `[Track:]` and `[Timer:]` tag in the current
+note, aggregated live as you type:
 
+- **Characters** — each PC's numeric stats (`HP 8`, or `stat:HP 8, Stress 2`). Shown once a PC has
+  been tagged.
 - **Threads** — open ones are listed directly; closed ones collapse behind a "N closed" toggle.
 - **Clocks** and **Tracks** — each renders as a labeled progress bar (`current/total`).
 - **Timers** — each with its current count.
@@ -147,6 +149,20 @@ Tags follow Lonelog v1.7's update rules: a later tag changes the state instead o
 `[Clock:Ritual+1]` advances a clock, `[Clock:Ritual 8/12]` sets it, and
 `[Thread:Escape|Open>Closed]` closes a thread. The dashboard reads the whole note, not just recent
 lines, so nothing scrolls out of view.
+
+You can also change state from the Dashboard. Each control writes the matching tag at the end of
+the log, in the code block the log ends in, just like a line logged from the composer, so the log
+stays the only record and Ctrl+Z undoes a click:
+
+| Control | Writes |
+|---|---|
+| **−** / **+** on a clock, track or timer | `[Clock:Alarm+1]`, `[Timer:Dawn-1]` |
+| **Close** / **Reopen** on a thread | `[Thread:Escape|Open>Closed]` |
+| **−** / **+** on a PC stat | `[PC:Alex|HP-1]` |
+| **+** next to a section title | a new element: `[Thread:Name|Open]`, `[Clock:Name 0/6]`, `[Track:Name 0/8]`, `[Timer:Name 3]` |
+
+A clock or track's **+** stops at its size and **−** at zero. The controls are disabled while
+Sybyl is generating.
 
 ## Version history
 
