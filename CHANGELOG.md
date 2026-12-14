@@ -6,6 +6,15 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+## v0.19.1 - 2026-12-14
+
+A new logo and app icon.
+
+### Changed
+- New logo and app icon: an eye with a d20 iris replaces the purple crystal, which came from the
+  Obsidian plugin days. The icon has simpler artwork at small sizes (taskbar, tabs, 16-32 px), so
+  it stays readable there. The repository cover is updated to match.
+
 ## v0.19.0 - 2026-12-14
 
 An interactive Dashboard, scene tools, reading mode with story export to PDF and Markdown, and a
