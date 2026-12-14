@@ -20,7 +20,7 @@ notes, commands, the Toolkit, version history, and more.
   headers, tags, dice/card notation)
 - Full GFM editing (strikethrough, tables, task lists, footnotes) via a formatting toolbar
 - An in-app solo toolkit: dice roller, card decks (standard + Tarot), custom image decks, a
-  Yes/No oracle with Chaos Factor, random tables, word generators, and a cut-up text tool
+  neutral Yes/No oracle, random tables, word generators, and a cut-up text tool
 - Provider API keys stored in the OS keychain, never in plaintext settings
 - Light and dark themes
 - Full-text search across the vault (Ctrl+O) — searches note bodies, not just filenames

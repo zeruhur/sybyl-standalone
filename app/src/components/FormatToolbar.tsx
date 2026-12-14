@@ -6,7 +6,7 @@ import {
 import { useDismiss } from "./useDismiss";
 import HeadingPicker, { HeadingPickerHandle } from "./HeadingPicker";
 
-interface FormatToolbarProps {
+export interface FormatToolbarProps {
   onBold: () => void;
   onItalic: () => void;
   onStrikethrough: () => void;

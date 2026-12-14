@@ -6,6 +6,7 @@ import { GFM } from "@lezer/markdown";
 import { basicSetup } from "codemirror";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { lonelogHighlight } from "../lib/lonelogHighlight";
+import { lonelogAssist } from "../lib/lonelogAssist";
 import { setHeadingLevel, wrapSelection } from "../lib/editorUtils";
 import { contentChanged, docWithoutLiveOutput, liveSpanField } from "../lib/liveOutput";
 
@@ -71,6 +72,7 @@ export default function Editor({ value, onChange, theme, editorRef, onSelectionC
       basicSetup,
       markdown({ extensions: GFM }),
       lonelogHighlight(),
+      lonelogAssist(),
       theme === "dark" ? oneDark : lightEditorTheme,
       EditorView.lineWrapping,
       liveSpanField,

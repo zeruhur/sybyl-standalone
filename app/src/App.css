@@ -578,6 +578,8 @@ html, body, #root {
 }
 
 .dashboard-thread-name {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -586,6 +588,59 @@ html, body, #root {
 .dashboard-thread-state {
   flex-shrink: 0;
   font-size: 11px;
+  align-self: center;
+}
+
+.dashboard-thread-row {
+  align-items: center;
+}
+
+.dashboard-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.dashboard-section-header h4 {
+  margin: 0;
+}
+
+.dashboard-section-header .icon-button,
+.dashboard-steps .icon-button {
+  padding: 2px;
+  min-width: 0;
+  min-height: 0;
+  line-height: 0;
+}
+
+.dashboard-steps {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.dashboard-progress-value {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-thread-action {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 1px 8px;
+}
+
+.dashboard-pc {
+  margin-bottom: 10px;
+}
+
+.dashboard-pc-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
 }
 
 .dashboard-thread-open {
@@ -612,6 +667,7 @@ html, body, #root {
 .dashboard-progress-label {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 12px;
   margin-bottom: 4px;
 }
@@ -1308,7 +1364,7 @@ input:focus, select:focus {
   border: none;
   border-bottom: 2px solid transparent;
   border-radius: 0;
-  padding: 10px 10px 8px;
+  padding: 10px 8px 8px;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -1558,4 +1614,305 @@ input:focus, select:focus {
     right: 12px;
     max-width: none;
   }
+}
+
+/* Scene index (side drawer's Scenes tab) */
+.scene-index {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.scene-index button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.scene-index button:hover {
+  background: var(--bg-panel);
+}
+
+.scene-index-session {
+  margin-top: 10px;
+  font-size: 11px !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim) !important;
+}
+
+.scene-index-session:first-child {
+  margin-top: 0;
+}
+
+.scene-index-label {
+  flex-shrink: 0;
+  min-width: 3.5em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-index-desc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scene-index-scene.active {
+  background: var(--bg-panel);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* Tag state tooltip in the editor */
+.cm-tooltip.cm-tooltip-hover:has(.cm-lonelog-tooltip) {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.cm-lonelog-tooltip {
+  padding: 6px 10px;
+  font-size: 12px;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+.cm-lonelog-tooltip-title {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.cm-lonelog-tooltip-empty {
+  color: var(--text-dim);
+}
+
+/* Multi-line PromptModal field (e.g. the story so far) */
+.modal-field textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  resize: vertical;
+}
+.modal-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Campaign Info: a long text shown in full, under its label */
+.campaign-info-row-block {
+  flex-direction: column;
+  gap: 2px;
+}
+.campaign-info-row-block .campaign-info-value {
+  text-align: left;
+  white-space: pre-wrap;
+  max-height: 14em;
+  overflow-y: auto;
+}
+
+/* Close scene review */
+.close-scene-modal h3 {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+.close-scene-thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.close-scene-thread select {
+  width: auto;
+}
+.close-scene-thread input {
+  grid-column: 1 / -1;
+}
+.close-scene-thread-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Reading mode: the log as a formatted journal in place of the editor, which stays mounted
+   (hidden) so its undo history, cursor and any streaming output carry on. */
+.editor-column-reading .editor-host,
+.editor-column-reading .selection-bubble {
+  display: none;
+}
+.reading-host {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+.reading-mode-switch {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.reading-mode-switch button {
+  padding: 3px 12px;
+  font-size: 13px;
+}
+.reading-mode-switch button.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: #fff;
+}
+.reading-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 32px 40px 80px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.reading-page h1 {
+  text-align: center;
+  font-size: 2em;
+  margin: 0.4em 0 0.2em;
+}
+.reading-facts {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 2.4em;
+}
+.reading-heading {
+  margin: 1.8em 0 0.6em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.2em;
+}
+.reading-scene {
+  margin: 1.6em 0 0.6em;
+  font-size: 1.1em;
+  font-weight: normal;
+}
+.reading-scene-label {
+  color: var(--lonelog-scene);
+  font-weight: 700;
+  margin-right: 0.3em;
+}
+.reading-page p {
+  margin: 0 0 0.9em;
+}
+.reading-action {
+  font-style: italic;
+  padding-left: 1em;
+  border-left: 2px solid var(--accent-dim);
+}
+.reading-beat {
+  display: flex;
+  gap: 0.6em;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 0.25em;
+}
+.reading-beat-symbol {
+  flex: 0 0 2.4em;
+  text-align: right;
+  font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
+  font-weight: 700;
+  color: var(--accent);
+}
+.reading-beat-question .reading-beat-symbol { color: var(--beat-question); }
+.reading-beat-outcome .reading-beat-symbol { color: var(--beat-result); }
+.reading-beat-consequence .reading-beat-symbol { color: var(--beat-consequence); }
+.reading-beat-roll .reading-beat-symbol { color: var(--beat-roll); }
+.reading-beat-table .reading-beat-symbol { color: var(--beat-table); }
+.reading-beat-detail {
+  display: block;
+  padding-left: 1em;
+  color: var(--text-dim);
+}
+.reading-beat + p,
+.reading-tags + p {
+  margin-top: 0.8em;
+}
+.reading-tags,
+.reading-tag {
+  font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
+  font-size: 0.8em;
+  color: var(--text-dim);
+}
+.reading-tags {
+  margin: 0 0 0.3em 3em;
+}
+.reading-empty {
+  text-align: center;
+  color: var(--text-dim);
+}
+@media (max-width: 720px) {
+  .reading-page {
+    padding: 20px 18px 60px;
+    font-size: 16px;
+  }
+}
+
+/* Welcome / no note open */
+.welcome {
+  max-width: 560px;
+  padding: 32px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.welcome h1 {
+  font-size: 1.8em;
+  margin: 0 0 0.6em;
+}
+.welcome p {
+  margin: 0 0 1em;
+}
+.welcome-hint {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 1.4em !important;
+}
+.welcome-quiet {
+  text-align: center;
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 1.2em 0;
+}
+.welcome .welcome-actions {
+  justify-content: flex-start;
+}
+.welcome-primary {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: #fff;
 }

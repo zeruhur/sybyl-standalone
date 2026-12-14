@@ -29,6 +29,10 @@ const CONTEXT_TYPES = {
   PC: "pcState"
 } as const;
 
+/** A scene header (trimmed line): optional heading marks, optional storyline prefix, `S#`, and the
+ * `*description*` (required, even empty). Groups: storyline prefix (`T2-`), scene number, description. */
+export const SCENE_LINE = /^(?:#+\s+)?(T\d+-)?S(\d+[\w.]*)\s*\*([^*]*)\*/;
+
 /** Builds the Lonelog context sent with each request. Scene and beats come from the last
  * `depthLines` lines. Tags accumulate (Lonelog v1.7 §4.1), so each element's state is replayed
  * from the whole log, but only elements mentioned in those last lines are included. */
@@ -51,7 +55,7 @@ export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogC
     recentBeats: []
   };
 
-  const sceneRe = /^(?:#+\s+)?(T\d+-)?S(\d+[\w.]*)\s*\*([^*]*)\*/;
+  const sceneRe = SCENE_LINE;
   const beatRe = LINE_START_BEAT;
   // Tag-only lines, plus the continuation and closing lines of a multi-line tag (§4.1.8).
   const skipRe = /^(#|---|>\s*\[|\[#?[A-Z][A-Za-z]*:|\|)|^\]$/;

@@ -95,12 +95,12 @@ describe("overlapping writes", () => {
     // Like quick spinner clicks: each write starts after the previous one has reached disk but
     // before it has reported back.
     const writes: Promise<void>[] = [];
-    for (const cf of [1, 2, 3, 4, 5]) {
-      writes.push(writeVaultFile(PATH, { chaos_factor: cf }, "@ Log\n"));
+    for (const n of [1, 2, 3, 4, 5]) {
+      writes.push(writeVaultFile(PATH, { scene_counter: n }, "@ Log\n"));
       await new Promise((resolve) => setTimeout(resolve, 1));
     }
     await expect(Promise.all(writes)).resolves.toBeDefined();
-    expect(disk.get(PATH)).toContain("chaos_factor: 5");
+    expect(disk.get(PATH)).toContain("scene_counter: 5");
   });
 
   it("keeps going after a write fails", async () => {

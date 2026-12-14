@@ -29,7 +29,7 @@ function logTime(at: Date): string {
 /** Select-value prefix marking a table defined in the note rather than a vault file path. */
 const NOTE_TABLE = "note:";
 
-interface ToolkitPanelProps {
+export interface ToolkitPanelProps {
   deckSession: DeckSession | null;
   tableFiles: TableFile[];
   canInsert: boolean;
@@ -44,8 +44,6 @@ interface ToolkitPanelProps {
   onRollNoteTable: (name: string) => string | undefined;
   onRefreshTables: () => void;
   onInsert: (text: string) => void;
-  chaosFactor: number;
-  onSetChaosFactor: (n: number) => void;
   onAskOracle: (likelihoodId: string) => string | undefined;
   deckFolders: DeckFolder[];
   customDeckSession: CustomDeckSession | null;
@@ -74,8 +72,6 @@ export default function ToolkitPanel({
   onRollNoteTable,
   onRefreshTables,
   onInsert,
-  chaosFactor,
-  onSetChaosFactor,
   onAskOracle,
   deckFolders,
   customDeckSession,
@@ -197,17 +193,6 @@ export default function ToolkitPanel({
               <option key={l.id} value={l.id}>{l.label}</option>
             ))}
           </select>
-          <label title={canInsert ? "Chaos Factor, saved with this note" : "Chaos Factor for this session; open a note to save it with the note"}>
-            CF
-            <input
-              type="number"
-              min={1}
-              max={9}
-              value={chaosFactor}
-              onChange={(e) => onSetChaosFactor(Number(e.target.value))}
-              style={{ width: "3em", marginLeft: "0.25em" }}
-            />
-          </label>
           <button onClick={askOracle}>Ask</button>
         </div>
         {oracleResult && (

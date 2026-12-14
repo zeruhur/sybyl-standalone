@@ -25,3 +25,23 @@ describe("extractDashboard", () => {
     expect(extractDashboard(body).threads).toEqual([{ name: "Deep", state: "Open" }]);
   });
 });
+
+describe("extractDashboard PCs", () => {
+  it("lists numeric stats, top-level and inside categories, with accumulated values", () => {
+    const dash = extractDashboard("[PC:Alex|HP 8|stat:Stress 2, Edge 1|wounded]\n[PC:Alex|HP-2|Stress+1]");
+    expect(dash.pcs).toEqual([
+      {
+        name: "Alex",
+        stats: [
+          { label: "HP", value: 6 },
+          { label: "Stress", value: 3 },
+          { label: "Edge", value: 1 }
+        ]
+      }
+    ]);
+  });
+
+  it("leaves out adjustments with no value set yet", () => {
+    expect(extractDashboard("[PC:Kai|HP-2]").pcs).toEqual([{ name: "Kai", stats: [] }]);
+  });
+});

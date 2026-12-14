@@ -74,9 +74,12 @@ export interface NoteFrontMatter {
   language?: string;
   scene_counter?: number;
   session_number?: number;
-  /** The Toolkit oracle's Chaos Factor (1-9) for this note. Set by the user only, never adjusted
-   * automatically. Read it through normalizeChaosFactor(), since a hand-edited value can be anything. */
-  chaos_factor?: number;
+  /** A running summary of the scenes before the current one, sent with every play request so the
+   * model keeps the plot of a long log it only reads the end of. Written by the Update Story So Far
+   * command (or by hand). */
+  story_so_far?: string;
+  /** The last scene `story_so_far` covers (`S7`, `T2-S3`); the next update starts after it. */
+  story_so_far_through?: string;
   // Standalone-app fields (spec section 3)
   pc_name?: string;
   session_type?: SessionType;

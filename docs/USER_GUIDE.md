@@ -13,6 +13,8 @@ see [`BUILDING.md`](BUILDING.md).
 - [The editor](#the-editor)
 - [Playing: the composer](#playing-the-composer)
 - [The side panel](#the-side-panel)
+- [Scenes: the scene index](#scenes-the-scene-index)
+- [Reading mode](#reading-mode)
 - [Campaign Info panel](#campaign-info-panel)
 - [Dashboard: threads, clocks, tracks](#dashboard-threads-clocks-tracks)
 - [Version history](#version-history)
@@ -34,9 +36,15 @@ notes live as `.md` files. Nothing is uploaded anywhere except the text you expl
 AI provider when running a command.
 
 1. Pick or create a folder for your vault.
-2. Click **+ New Note** in the sidebar, fill in whatever campaign fields you know (all optional
+2. In an empty vault, Sybyl offers the **sample campaign**: *The Salt Lantern*, a short mystery
+   already played for three scenes. It shows every kind of Lonelog line (actions, rolls, oracle
+   questions, table results, consequences) and tags that change over time, so the Dashboard,
+   Scenes tab, tag tooltips and reading mode all have something to show. Look around, play on
+   from the composer, and delete it when you're done. You can add it again any time from the
+   screen shown when no note is open (**Add the sample campaign**).
+3. Click **+ New Note** in the sidebar, fill in whatever campaign fields you know (all optional
    except type), and save.
-3. Open **Settings** (the gear icon, top right) and add an API key for at least one provider (see
+4. Open **Settings** (the gear icon, top right) and add an API key for at least one provider (see
    [Settings and providers](#settings-and-providers)) if you want AI-backed commands. Everything
    under [The Toolkit](#the-toolkit) works with no API key at all.
 
@@ -85,8 +93,18 @@ Keyboard shortcuts: Ctrl+B/I/E for Bold/Italic/Code, **Ctrl+1**–**Ctrl+6** to 
 text. They work whether or not the toolbar is showing.
 
 **The note menu.** Click the note's title in the header for everything that acts on the note as
-a whole: **Edit campaign info**, **Save snapshot**, **Version history**, **Export…** and
-**Delete note…**. The sidebar only holds vault-level actions (New Note, Import, Change vault).
+a whole: **Edit campaign info**, **Save snapshot**, **Version history**, **Export note file…**,
+**Export story…** and **Delete note…**. The sidebar only holds vault-level actions (New Note, Import, Change vault).
+
+### Tag help
+
+Hover over a tag such as `[N:Jonah]` or `[Clock:Alarm]` to see that element's current state, replayed
+from the whole log: an NPC's tags, a clock's `3/6`, a thread's state. It's the same state the
+Dashboard and the AI see.
+
+While you type a tag's name, the editor suggests the names already used for that type: after `[N:`
+it lists your NPCs, after `[L:` your locations, after `[Thread:` your threads, and so on. Pick one
+with the arrow keys and Enter, so a typo doesn't start a second Jonah.
 
 ## Playing: the composer
 
@@ -118,11 +136,35 @@ so a failed or cancelled request doesn't lose what you typed.
 
 ## The side panel
 
-**Toolkit**, **Dashboard** and **Info** in the command bar open one panel beside the editor, with a
+**Toolkit**, **Scenes**, **Dashboard** and **Info** in the command bar open one panel beside the editor, with a
 tab for each. Clicking the button for the tab that's already showing closes the panel. Switching
 tabs doesn't reset anything: a Toolkit roll result is still there when you come back from the
 Dashboard. On narrow screens the panel slides up from the bottom instead, and tapping outside it
 closes it.
+
+## Scenes: the scene index
+
+The **Scenes** tab of the side panel lists the note's sessions and scenes in order: every
+`## Session N` (or analog `=== Session N ===`) heading and every scene header such as
+`### S3 *Dark alley*` or `T2-S1 *City archives*`. Click one to move the cursor there and scroll it to
+the top of the editor. The scene the cursor is in is highlighted, and the list updates as you type.
+
+## Reading mode
+
+The scroll button in the header (or **Reading Mode** in the command palette) shows the log as a
+formatted journal in place of the editor: the campaign title, sessions as chapters, scene headers,
+and the text set as a book. Click it again to go back to editing. A switch at the top picks what
+you see:
+
+- **Story**: only the narrative. Prose, actions (in italics) and consequences (`=>`) stay; dice,
+  oracle questions and answers, table rolls, state tags and meta notes are left out. Character and
+  place tags become plain names (`[N:Jonah|guard]` reads "Jonah").
+- **With notation**: every line you logged, with the beat symbols in their colors and tags in a
+  small typeface.
+
+Code fences and meta notes such as `(note: check the rules)` never show in either. Reading mode is
+read-only, but the composer still works: what you play is added to the log and appears in the
+journal right away.
 
 ## Campaign Info panel
 
@@ -135,9 +177,11 @@ button runs the Edit Campaign Info command.
 ## Dashboard: threads, clocks, tracks
 
 Click **Dashboard** in the command bar (needs an open note) to open the side panel's Dashboard
-tab, showing every `[Thread:]`, `[Clock:]`, `[Track:]` and `[Timer:]` tag in the current note,
-aggregated live as you type:
+tab, showing every `[PC:]`, `[Thread:]`, `[Clock:]`, `[Track:]` and `[Timer:]` tag in the current
+note, aggregated live as you type:
 
+- **Characters** — each PC's numeric stats (`HP 8`, or `stat:HP 8, Stress 2`). Shown once a PC has
+  been tagged.
 - **Threads** — open ones are listed directly; closed ones collapse behind a "N closed" toggle.
 - **Clocks** and **Tracks** — each renders as a labeled progress bar (`current/total`).
 - **Timers** — each with its current count.
@@ -147,6 +191,20 @@ Tags follow Lonelog v1.7's update rules: a later tag changes the state instead o
 `[Clock:Ritual+1]` advances a clock, `[Clock:Ritual 8/12]` sets it, and
 `[Thread:Escape|Open>Closed]` closes a thread. The dashboard reads the whole note, not just recent
 lines, so nothing scrolls out of view.
+
+You can also change state from the Dashboard. Each control writes the matching tag at the end of
+the log, in the code block the log ends in, just like a line logged from the composer, so the log
+stays the only record and Ctrl+Z undoes a click:
+
+| Control | Writes |
+|---|---|
+| **−** / **+** on a clock, track or timer | `[Clock:Alarm+1]`, `[Timer:Dawn-1]` |
+| **Close** / **Reopen** on a thread | `[Thread:Escape|Open>Closed]` |
+| **−** / **+** on a PC stat | `[PC:Alex|HP-1]` |
+| **+** next to a section title | a new element: `[Thread:Name|Open]`, `[Clock:Name 0/6]`, `[Track:Name 0/8]`, `[Timer:Name 3]` |
+
+A clock or track's **+** stops at its size and **−** at zero. The controls are disabled while
+Sybyl is generating.
 
 ## Version history
 
@@ -200,6 +258,7 @@ AI-backed commands:
 | Ask the Rules | Answers a rules question, grounded in the note's digested game context or an attached source |
 | Generate Character | Generates a character per the ruleset's own creation procedure |
 | Digest Source into Game Context | Distills an attached source file into a compact, reusable `game_context` |
+| Update Story So Far | Adds the scenes finished since the last update to the note's running summary (see below) |
 
 Structural / non-AI commands:
 
@@ -209,8 +268,28 @@ Structural / non-AI commands:
 | New Session Header | Inserts a new `## Session N` break with date/duration/recap |
 | Edit Campaign Info | Edits a note's campaign frontmatter fields, including Campaign/One-shot type |
 | Insert Scene Template | Inserts a bare scene skeleton for manual, non-AI play |
+| Close Scene | End-of-scene review: close or change open threads (also the composer's **Close scene** button) |
+| Reading Mode | Show the log as a formatted journal; run again to go back to editing (also the scroll button in the header) |
+| Export Story (Markdown or PDF) | Save the log as a journal to read or share, story only or with notation |
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
+
+### Closing a scene
+
+**Close scene** (in the composer, or Close Scene in the palette) opens a short review for the end of
+a scene. Each open thread can be kept, closed, or moved to another state you type. Nothing changes
+until you confirm, and only what you picked changes: each thread change is logged at the end of
+the note (`[Thread:Escape|Open>Closed]`).
+
+### Story so far
+
+Sybyl reads the end of the log in full (the last lines set by the context depth in Settings) and
+the state of every tag, but not the plot of older scenes. In a long campaign, run **Update Story So
+Far** now and then: it summarizes the scenes finished since the last update (every scene before
+the one you're in) and merges them into the note's summary. From then on, every AI request
+includes that summary. The summary is saved in the note's frontmatter as `story_so_far`, with
+`story_so_far_through` recording the last scene it covers. See and edit it in the **Info** tab or
+Edit Campaign Info. Clearing it makes the next update start again from the first scene.
 
 Every AI-backed command can be **cancelled** mid-flight (the Cancel button in the status message at the top right of the editor) and the
 most recent one can be **regenerated** — re-run with the identical request, swapping its output
@@ -236,7 +315,7 @@ then only "done." appears.
 re-reading a raw file: run **Digest Source into Game Context** once per source, and every
 subsequent request reuses that instead of re-uploading the file.
 
-**Import Note** lives in the sidebar, and **Export**, **Save snapshot** and **Version history**
+**Import Note** lives in the sidebar, and **Export note file**, **Save snapshot** and **Version history**
 in the [note menu](#the-editor), not the command palette, since they aren't about generating text into the current cursor
 position. The **Toolkit**, **Dashboard** and **Info** panels live in the
 [side panel](#the-side-panel) for the same reason. The most common play commands are also one
@@ -257,11 +336,10 @@ set of offline, deterministic tools — none of them call an AI provider:
   `4d6sd`), dropping both ends (`4d10dh1dl2`), arithmetic (`(1d6+2)*3`, `2d10/d20`, `3d(2*6)`),
   and group rolls: `{d8!, d6!}kh1` keeps the higher of a Savage Worlds trait die and Wild Die,
   `{3d20+5}>40` counts the sub-rolls that beat 40.
-- **Oracle** — a deterministic Yes/No oracle: pick a likelihood (Impossible…Certain) and a
-  1–9 Chaos Factor, and it rolls 1d100 against a computed threshold, flagging exceptional results
-  and random events. The Chaos Factor is saved with the open note (as `chaos_factor` in its
-  frontmatter, also shown in Campaign Info and editable there), so each campaign keeps its own. It starts at 5 and
-  only changes when you change it. With no note open, it applies to the current session only.
+- **Oracle** — a neutral Yes/No oracle: pick a likelihood (Impossible 5% … Certain 95%) and it
+  rolls 1d100 under it. The answer reads "Yes, and…", "Yes, but…", "No, but…" or "No, and…", and
+  the outer tenth of each side is exceptional. It follows no particular game's procedure; to use
+  your game's own oracle, see [Using another oracle system](#using-another-oracle-system).
 - **Cards** — standard 52-card or full Tarot deck with a draw/discard pile that auto-reshuffles
   when empty; Tarot reversals are decided per draw. Each note keeps its own deck, saved in a hidden
   `.deck-state/` folder in your vault, so a campaign's shuffle is still there after a restart.
@@ -291,10 +369,24 @@ Every result has its own **Insert** button, which inserts at the editor cursor a
 | Tool | Inserts |
 |---|---|
 | Dice | `d: 2d6+3=12` (add `-> outcome` if the roll decides something) |
-| Oracle | `d: Oracle (50/50, CF 4) d100=40 vs 45 -> Yes, but...`, plus a `tbl: Random Event` block when one triggers |
+| Oracle | `d: Oracle (50/50) d100=40 vs 50 -> Yes, but...` |
 | Cards | `tbl: draw=Qs` and the deck's state, `[Deck:Standard|×51|out:+Qs]`; Reshuffle gives `[Deck:Standard|×52|out:none]` |
 | Words | `tbl: Noun -> lantern` |
 | Tables | `tbl: Forest Encounter d6=5 -> Traveler on the road`, or `tbl: Loot -> A broken sword` for a weighted file table |
+
+### Using another oracle system
+
+Sybyl doesn't build in any particular game's oracle procedure. Everything a system such as Mythic
+Game Master Emulator needs can be done with the general tools and plain Lonelog notation, using
+the tables from your own copy of the game:
+
+| You need | Do it with |
+|---|---|
+| A fate question | Ask it (`? Is the door locked?`), roll with the composer (`d: Fate d100`) or the Toolkit's Dice tab, look the roll up in your game's chart, and log the answer (`-> Yes`) |
+| A running value such as a chaos factor | A timer tag, `[Timer:Chaos 5]`. The Dashboard's **−**/**+** adjust it, and the AI sees its value with the rest of the scene |
+| A scene check against that value | `d: Scene check d10 vs 5`; the composer rolls it, and you log what it means |
+| Event, meaning or other tables | Your own table files in `<vault>/tables/`, or a table written in the note (`tbl: Name (d6)` with numbered entries), rolled from the Toolkit's Tables tab |
+| Lists of threads and characters | `[Thread:]` and `[N:]` tags. The Dashboard lists the threads, and **Close scene** reviews them at the end of a scene |
 
 ## Sources and rules grounding
 
@@ -342,9 +434,21 @@ fails with "ran out of output tokens", raise that setting.
 
 ## Import and export
 
-**Import** (sidebar) copies an external `.md` file into the vault as a new note. **Export…**
-(note menu) writes the current note out to any location you pick,
+**Import** (sidebar) copies an external `.md` file into the vault as a new note. **Export note
+file…** (note menu) writes the current note out to any location you pick,
 frontmatter included.
+
+**Export story…** (note menu, or **Export Story** in the palette) turns the log into a journal to
+read or share, laid out like [reading mode](#reading-mode). Pick:
+
+- **Format**: **PDF** (an A5 book with a title page, sessions and scenes as chapters, and page
+  numbers) or **Markdown** (a clean `.md` file without frontmatter, which any Markdown app can
+  display or convert).
+- **Content**: **Story only** or **With notation**, the same choice as in reading mode. Notation lines
+  are set as code blocks: a monospaced, shaded box in the PDF, a fenced block in Markdown, one for
+  each run of beats and tags.
+
+The note itself is never changed.
 
 ## Themes
 

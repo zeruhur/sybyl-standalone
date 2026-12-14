@@ -6,6 +6,52 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+## v0.19.0 - 2026-12-14
+
+An interactive Dashboard, scene tools, reading mode with story export to PDF and Markdown, and a
+welcome screen with a sample campaign. The Chaos Factor is gone: Sybyl works with any oracle system.
+
+### Added
+- A welcome screen for new players. In an empty vault it offers a **sample campaign**, *The Salt
+  Lantern*, already played for three scenes, with rolls, oracle questions, threads, clocks and
+  character stats to explore. It can be added again later from the screen shown when no note is
+  open, alongside New note and the User Guide.
+- **Reading mode** (the scroll button in the header) shows the log as a formatted journal: title,
+  chapters, scenes and text laid out like a book. Switch between **Story**, which keeps only the
+  narrative, and **With notation**, which keeps every roll, question and tag.
+- **Export story…** (note menu) saves that journal as a PDF book or a Markdown file, story only or
+  with notation. Notation is set in code blocks: shaded and monospaced in the PDF, fenced in Markdown. The note menu's old **Export…** is now **Export note file…**.
+- The Dashboard can change state, not just show it. **−**/**+** on a clock, track or timer, **Close**/
+  **Reopen** on a thread and **−**/**+** on a character's stats each write the matching tag at the
+  end of the log (`[Clock:Alarm+1]`, `[Thread:Escape|Open>Closed]`, `[PC:Alex|HP-1]`), so the log
+  stays the only record and Ctrl+Z undoes a click. A **+** next to each section title starts a new
+  thread, clock, track or timer.
+- A **Scenes** tab in the side panel lists the note's sessions and scenes. Click one to jump to
+  it; the scene you're in is highlighted.
+- Hovering a tag in the editor (`[N:Jonah]`, `[Clock:Alarm]`…) shows the element's current state,
+  replayed from the whole log.
+- While typing a tag's name, the editor suggests names already used for that type, so a typo
+  doesn't create a second NPC.
+- **Close scene** (a composer button, and Close Scene in the palette) reviews the open threads at
+  the end of a scene: keep, close or change each one. Only what you pick changes, and each change
+  is logged as a tag.
+- The User Guide explains how to play with another oracle system, such as Mythic, using the dice
+  roller, timer tags and your own tables.
+- **Update Story So Far** (command palette) keeps a running summary of finished scenes in the
+  note, and every AI request now includes it, so the AI keeps track of the plot of a long campaign
+  even though it reads only the end of the log. The summary is shown in the Info tab and can be
+  edited in Edit Campaign Info.
+- The Dashboard has a Characters section with each PC's numeric stats, and always shows the Timers
+  section.
+
+### Removed
+- The Chaos Factor, and the random events it triggered, are gone from the Toolkit oracle, Edit
+  Campaign Info and the Info tab. They came from one particular oracle system (Mythic), and Sybyl
+  is meant to work with any game. The oracle now rolls under the likelihood alone. A note that
+  already has a `chaos_factor` keeps it, unused. To keep tracking a chaos factor, use a tag such as
+  `[Timer:Chaos 5]`, which the Dashboard can raise and lower (see "Using another oracle system" in
+  the User Guide).
+
 ## v0.18.0 - 2026-11-16
 
 Sybyl now follows Lonelog v1.7 and the v1.1 Dice and Cards add-ons.

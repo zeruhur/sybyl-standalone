@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Camera, ChevronDown, FileDown, History, Pencil, Trash2 } from "lucide-react";
+import { BookDown, Camera, ChevronDown, FileDown, History, Pencil, Trash2 } from "lucide-react";
 import { useDismiss } from "./useDismiss";
 
 interface NoteMenuProps {
@@ -8,12 +8,13 @@ interface NoteMenuProps {
   onSaveSnapshot: () => void;
   onVersionHistory: () => void;
   onExport: () => void;
+  onExportStory: () => void;
   onDelete: () => void;
 }
 
 /** The active note's title in the header, doubling as the menu for everything that acts on the
  * note as a whole (rather than inserting text into it). */
-export default function NoteMenu({ title, onEditInfo, onSaveSnapshot, onVersionHistory, onExport, onDelete }: NoteMenuProps) {
+export default function NoteMenu({ title, onEditInfo, onSaveSnapshot, onVersionHistory, onExport, onExportStory, onDelete }: NoteMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -35,7 +36,8 @@ export default function NoteMenu({ title, onEditInfo, onSaveSnapshot, onVersionH
           <button role="menuitem" onClick={() => run(onEditInfo)}><Pencil size={14} /> Edit campaign info</button>
           <button role="menuitem" onClick={() => run(onSaveSnapshot)}><Camera size={14} /> Save snapshot</button>
           <button role="menuitem" onClick={() => run(onVersionHistory)}><History size={14} /> Version history</button>
-          <button role="menuitem" onClick={() => run(onExport)}><FileDown size={14} /> Export…</button>
+          <button role="menuitem" onClick={() => run(onExport)}><FileDown size={14} /> Export note file…</button>
+          <button role="menuitem" onClick={() => run(onExportStory)}><BookDown size={14} /> Export story…</button>
           <div className="popover-divider" />
           <button role="menuitem" className="popover-danger" onClick={() => run(onDelete)}><Trash2 size={14} /> Delete note…</button>
         </div>

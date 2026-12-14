@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { X } from "lucide-react";
 
-export type DrawerTab = "toolkit" | "dashboard" | "info";
+export type DrawerTab = "toolkit" | "scenes" | "dashboard" | "info";
 
 export interface DrawerPane {
   id: DrawerTab;
