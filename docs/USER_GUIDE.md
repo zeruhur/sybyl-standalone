@@ -438,8 +438,9 @@ read or share, laid out like [reading mode](#reading-mode). Pick:
 - **Format**: **PDF** (an A5 book with a title page, sessions and scenes as chapters, and page
   numbers) or **Markdown** (a clean `.md` file without frontmatter, which any Markdown app can
   display or convert).
-- **Content**: **Story only** or **With notation**, the same choice as in reading mode. In the PDF,
-  notation lines are set as code blocks: a monospaced, shaded box for each run of beats and tags.
+- **Content**: **Story only** or **With notation**, the same choice as in reading mode. Notation lines
+  are set as code blocks: a monospaced, shaded box in the PDF, a fenced block in Markdown, one for
+  each run of beats and tags.
 
 The note itself is never changed.
 

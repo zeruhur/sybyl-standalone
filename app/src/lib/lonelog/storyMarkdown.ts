@@ -2,7 +2,7 @@ import { StoryBlock, StoryDocument } from "./story";
 
 const TAG = /\[#?[A-Z][A-Za-z]*:[^\]\n]*\]/g;
 
-/** Tags as inline code, so they read as notation and Markdown leaves their brackets alone. */
+/** Tags in prose as inline code, so they read as notation and Markdown leaves their brackets alone. */
 function codeTags(text: string): string {
   return text.replace(TAG, (tag) => `\`${tag}\``);
 }
@@ -17,19 +17,19 @@ export function storyToMarkdown(doc: StoryDocument): string {
   const out: string[] = [`# ${doc.title}`];
   if (doc.facts.length) out.push(doc.facts.map((f) => `*${f}*`).join("  \n"));
 
-  // Consecutive beats and tag lines form one block of hard-broken lines.
+  // Consecutive beats and tag lines form one fenced code block, as they're usually logged.
   let notation: string[] = [];
   const flushNotation = () => {
-    if (notation.length) out.push(notation.join("  \n"));
+    if (notation.length) out.push(["```", ...notation, "```"].join("\n"));
     notation = [];
   };
 
   for (const block of doc.blocks) {
     if (block.kind === "beat" || block.kind === "tags") {
-      if (block.kind === "tags") notation.push(codeTags(block.text));
+      if (block.kind === "tags") notation.push(block.text);
       else {
-        notation.push(`**${block.symbol}** ${codeTags(block.text)}`.trimEnd());
-        for (const line of block.detail) notation.push(`&emsp;${codeTags(line)}`);
+        notation.push(`${block.symbol} ${block.text}`.trimEnd());
+        for (const line of block.detail) notation.push(`  ${line}`);
       }
       continue;
     }

@@ -95,11 +95,11 @@ describe("parseInline", () => {
 });
 
 describe("storyToMarkdown", () => {
-  it("writes a title page, skips the repeated top heading, and groups notation lines", () => {
+  it("writes a title page, skips the repeated top heading, and fences notation lines", () => {
     const md = storyToMarkdown(buildStory(body, { title: "The Lighthouse", ruleset: "Ironsworn" }, "n", "notation"));
     expect(md.startsWith("# The Lighthouse\n\n*Ruleset: Ironsworn*\n\n## Session 1\n\n### S1 · Shore at dusk\n\n")).toBe(true);
-    expect(md).toContain("**@** Sneak past `[N:Jonah|guard]`  \n**d:** 2d6=8 -> Fail");
-    expect(md).toContain("**tbl:** Weather  \n&emsp;Sky: d6=2 -> Overcast  \n`[Clock:Alarm 1/6]`");
+    expect(md).toContain("```\n@ Sneak past [N:Jonah|guard]\nd: 2d6=8 -> Fail\n");
+    expect(md).toContain("tbl: Weather\n  Sky: d6=2 -> Overcast\n[Clock:Alarm 1/6]\n```\n\nRain starts.");
   });
 
   it("renders actions in italics in story mode", () => {

@@ -19,7 +19,7 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
   chapters, scenes and text laid out like a book. Switch between **Story**, which keeps only the
   narrative, and **With notation**, which keeps every roll, question and tag.
 - **Export story…** (note menu) saves that journal as a PDF book or a Markdown file, story only or
-  with notation. In the PDF, notation is set in monospaced code blocks. The note menu's old **Export…** is now **Export note file…**.
+  with notation. Notation is set in code blocks: shaded and monospaced in the PDF, fenced in Markdown. The note menu's old **Export…** is now **Export note file…**.
 - The Dashboard can change state, not just show it. **−**/**+** on a clock, track or timer, **Close**/
   **Reopen** on a thread and **−**/**+** on a character's stats each write the matching tag at the
   end of the log (`[Clock:Alarm+1]`, `[Thread:Escape|Open>Closed]`, `[PC:Alex|HP-1]`), so the log
