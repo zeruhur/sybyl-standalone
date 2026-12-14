@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>Sybyl</title>
+<rect id="tile" width="512" height="512" rx="112" fill="#17181c"/>
+<g id="mark"><path d="M24 256 C112 112 400 112 488 256 C400 400 112 400 24 256 Z" fill="#8b7cf6"/><path d="M84 256 C156 168 356 168 428 256 C356 344 156 344 84 256 Z" fill="#17181c"/><polygon points="256.0,164.0 176.3,210.0 176.3,302.0 256.0,348.0 335.7,302.0 335.7,210.0" fill="#d8ccff"/><polygon points="256.0,208.0 302.8,289.0 209.2,289.0" fill="#5a4fb0"/></g>
+</svg>

@@ -6,6 +6,11 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+### Changed
+- New logo and app icon: an eye with a d20 iris replaces the purple crystal, which came from the
+  Obsidian plugin days. The icon has simpler artwork at small sizes (taskbar, tabs, 16-32 px), so
+  it stays readable there. The repository cover is updated to match.
+
 ## v0.18.0 - 2026-11-16
 
 Sybyl now follows Lonelog v1.7 and the v1.1 Dice and Cards add-ons.
