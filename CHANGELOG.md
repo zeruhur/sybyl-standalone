@@ -6,6 +6,35 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+## v0.20.0 - 2026-12-26
+
+Sybyl now remembers your story threads, so its answers follow from what happened earlier.
+
+### Added
+- Every AI request for play includes **all your open threads**, however long ago you opened them,
+  each with the last two things that happened to it. Oracle answers, consequences and
+  interpretations mark the thread they touch with a reference such as `[#Thread:The Letter]`, and
+  that is how the facts add up. You can add the same reference to your own lines.
+- Sybyl can **suggest opening or closing a thread** after an answer. The suggestion appears above
+  the composer, and nothing is logged until you confirm it.
+- **Name a character, a place or a clock** in an action, a question or a scene description, and the
+  AI gets its current state, even if its tag is far back in the log.
+- **Close scene** offers to add the scene to the story so far, so the summary keeps up as you play.
+  It's a box to tick, off by default, since it makes an AI request.
+
+### Changed
+- What Now, What Can I Do and Start Scene build on what the log has established: recent
+  consequences, characters, places, clocks or open threads, whichever fits. No open thread is needed.
+- What Now and What Can I Do write their options as notes, `(option: …)`, not as `=>` consequences.
+  The AI used to read options you never took as things that had happened. Options already in your
+  logs keep the old form: delete the ones you didn't take, or turn them into notes.
+- The AI reads up to 30 recent lines of play, up from 10.
+
+### Fixed
+- In a long scene, the AI lost the current scene, the characters' state and older threads.
+- Code block markers took up part of the few recent lines the AI could read.
+- **Regenerate** sent the AI the answer it was about to replace.
+
 ## v0.19.1 - 2026-12-14
 
 A new logo and app icon.

@@ -10,6 +10,10 @@ export const BEAT_SYMBOL_SOURCE = "@|\\?|->|=>|d:|tbl:";
 /** A beat symbol at the start of a line. */
 export const LINE_START_BEAT = new RegExp(`^(${BEAT_SYMBOL_SOURCE})`);
 
+/** A scene header (trimmed line): optional heading marks, optional storyline prefix, `S#`, and the
+ * `*description*` (required, even empty). Groups: storyline prefix (`T2-`), scene number, description. */
+export const SCENE_LINE = /^(?:#+\s+)?(T\d+-)?S(\d+[\w.]*)\s*\*([^*]*)\*/;
+
 /** For highlighting: a beat symbol at the start of a line (group 1), or a compact-form one later in
  * a line that starts with a beat (group 2). Per-line, so `^` is the line start. */
 export const BEAT_SYMBOL_REGEX = new RegExp(
@@ -46,6 +50,13 @@ const WHOLE_LINE_META = /^\((?:([a-z][a-z ]{0,19}):(?!\/))?[^)]*\)$/;
 /** Labels whose notes still matter to the story, so the AI keeps seeing them: a retcon corrects
  * something already logged, and `interp:` records how the player read an oracle or table. */
 const STORY_META_LABELS = new Set(["retcon", "interp"]);
+
+/** Label of the notes What Now and What Can I Do write: options not taken, so not part of the story. */
+export const OPTION_LABEL = "option";
+
+export function isOptionNote(line: string): boolean {
+  return line.trim().startsWith(`(${OPTION_LABEL}:`);
+}
 
 /** Whether a line is an out-of-character meta note the AI doesn't need (§4.5). */
 export function isAsideMetaNote(line: string): boolean {

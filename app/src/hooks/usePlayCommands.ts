@@ -10,10 +10,11 @@ import {
   formatExpandScene,
   formatInterpretOracle,
   formatStartScene,
-  formatSuggestConsequence,
+  formatOptions,
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
 import { CounterType, newElementTag, threadStateTag } from "../lib/lonelog/tagActions";
+import { proposalTag, ThreadProposal } from "../lib/lonelog/threads";
 import type { SceneCloseResult } from "../components/CloseSceneModal";
 import { buildSummaryPrompt, nextSummaryChunk } from "../lib/lonelog/storySummary";
 import { NoteFrontMatter, SybylSettings } from "../lib/types";
@@ -28,6 +29,11 @@ const ASK_ORACLE_FIELDS: PromptField[] = [
 ];
 
 const CAMPAIGN_INFO_KEYS = ["title", "player", "ruleset", "genre", "start_date", "tools", "themes", "tone", "notes"] as const;
+
+/** What suggestions may grow from. Threads are one source among several: a log may have none open,
+ * and even with some open the best lead can be a character, a place or a clock. */
+const GROUNDING =
+  "Build each one on something already established, whatever fits best: the latest consequence, a character, a place, an object, a clock, the PC's condition or an open thread. None of these is required, and open threads have no priority over the rest. If little is established yet, build on the current scene, the genre and the game context.";
 
 /** The play commands: the AI-backed ones (oracle, scene, action, interpretation, suggestions) and
  * the note-structure ones (headers, scene template, campaign info), plus the play composer.
@@ -66,7 +72,9 @@ Oracle mode: ${file?.fm.oracle_mode ?? "yes-no"}
 Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
     return runGeneration({
       userMessage: message,
+      playerText: `${question}\n${oracleResult}`,
       placement,
+      trackThreads: true,
       format: (text, insideCodeBlock) => {
         if (oracleResult) {
           return formatAskOracle(question, oracleResult, text, lonelogOpts(insideCodeBlock));
@@ -81,9 +89,10 @@ Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
     const counter = activeFileRef.current?.fm.scene_counter ?? 1;
     const anchor = sceneDesc
       ? `the atmosphere and setting of: "${sceneDesc}"`
-      : "a fitting location and atmosphere for the story so far, choosing one that makes sense given the established scene context";
+      : "a fitting location and atmosphere for the story so far, choosing one that follows from what the log has established, or that suits the genre and tone if the story is only beginning";
     const inserted = await runGeneration({
-      userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. No dialogue. No PC actions. No additional commentary.`,
+      userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. Stay consistent with everything the log has established. No dialogue. No PC actions. No additional commentary.`,
+      playerText: sceneDesc,
       placement,
       format: (text) => formatStartScene(text, `S${counter}`, sceneDesc, lonelogOpts())
     });
@@ -100,7 +109,9 @@ Roll result: ${roll}` : "";
     return runGeneration({
       userMessage: `PC action: ${action}${rollLine}
 Describe only the consequences and world reaction. Do not describe the PC's action.`,
+      playerText: `${action}\n${roll}`,
       placement,
+      trackThreads: true,
       format: (text, insideCodeBlock) => formatDeclareAction(action, roll, text, lonelogOpts(insideCodeBlock))
     });
   }
@@ -109,8 +120,10 @@ Describe only the consequences and world reaction. Do not describe the PC's acti
     return runGeneration({
       userMessage: `Interpret this oracle result in the context of the current scene: "${oracle}"
 Neutral, third-person, 2-3 lines. No dramatic language.`,
+      playerText: oracle,
       format: (text, insideCodeBlock) => formatInterpretOracle(text, lonelogOpts(insideCodeBlock)),
-      placement
+      placement,
+      trackThreads: true
     });
   }
 
@@ -201,16 +214,16 @@ Keep it concise — 4 bullet points, one short sentence each.`;
   async function cmdWhatNow(placement: Placement = "cursor") {
     return runGeneration({
       placement,
-      userMessage: "Based on the current scene context, suggest 1-2 possible consequences or complications. Present them as neutral options, not as narrative outcomes. Do not choose between them.",
-      format: (text, insideCodeBlock) => formatSuggestConsequence(text, lonelogOpts(insideCodeBlock))
+      userMessage: `Based on the current scene context, suggest 1-2 possible consequences or complications. ${GROUNDING} Present them as neutral options, not as narrative outcomes, one per line, with no symbol prefix. Do not choose between them.`,
+      format: (text, insideCodeBlock) => formatOptions(text, lonelogOpts(insideCodeBlock))
     });
   }
 
   async function cmdWhatCanIDo(placement: Placement = "cursor") {
     return runGeneration({
       placement,
-      userMessage: "The player is stuck. Based on the current scene context, suggest exactly 3 concrete actions the PC could take next. Present them as neutral options numbered 1–3. Do not resolve or narrate any outcome. Do not recommend one over another.",
-      format: (text, insideCodeBlock) => formatSuggestConsequence(text, lonelogOpts(insideCodeBlock))
+      userMessage: `The player is stuck. Based on the current scene context, suggest exactly 3 concrete actions the PC could take next. ${GROUNDING} Present them as neutral options numbered 1–3, one per line, with no symbol prefix. Do not resolve or narrate any outcome. Do not recommend one over another.`,
+      format: (text, insideCodeBlock) => formatOptions(text, lonelogOpts(insideCodeBlock))
     });
   }
 
@@ -310,24 +323,27 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     );
   }
 
-  /** Applies an end-of-scene review: logs each thread change as one tag per line. */
-  function applySceneClose(result: SceneCloseResult) {
+  /** Applies an end-of-scene review: logs each thread change as one tag per line, then, if asked,
+   * adds the scene to the story so far. */
+  function applySceneClose(result: SceneCloseResult, sceneLabel?: string) {
     const lines = result.threadChanges.map((c) => threadStateTag(c.name, c.from, c.to));
     if (lines.length === 0) {
       status.flashStatus("Scene closed. No thread changed.");
+    } else if (!appendLine(lines.join("\n"))) {
       return;
-    }
-    if (appendLine(lines.join("\n"))) {
+    } else {
       status.flashStatus(`Scene closed: ${lines.length} thread${lines.length === 1 ? "" : "s"} updated.`);
     }
+    // After the thread tags, so the summary reads how the scene ended.
+    if (result.updateStory) void cmdUpdateStorySoFar(sceneLabel);
   }
 
   /** Extends the story-so-far summary with the scenes closed since it was last updated (every scene
-   * before the current one). Sent as a raw generation: the summary prompt carries the log itself. */
-  async function cmdUpdateStorySoFar() {
+   * before the current one, plus `closedScene`). Sent as a raw generation: the summary prompt carries the log itself. */
+  async function cmdUpdateStorySoFar(closedScene?: string) {
     const file = activeFileRef.current;
     if (!file) return;
-    const chunk = nextSummaryChunk(note.currentDoc(), file.fm.story_so_far_through);
+    const chunk = nextSummaryChunk(note.currentDoc(), file.fm.story_so_far_through, closedScene);
     if (!chunk) {
       status.flashStatus("Sybyl: no finished scenes to add yet. A scene counts as finished once the next one starts.", 6000);
       return;
@@ -350,6 +366,15 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     view.dispatch({ changes: change, selection: { anchor: change.from + change.insert.length }, scrollIntoView: true });
     note.syncFromView(view);
     return true;
+  }
+
+  /** Logs a thread change the last answer suggested, once the player confirms it. */
+  function acceptThreadProposal(proposal: ThreadProposal) {
+    // Checked again: the log may have changed since the answer came in.
+    const tag = proposalTag(proposal, note.currentDoc());
+    if (!tag) status.flashStatus(`Sybyl: nothing to change, "${proposal.name}" is already ${proposal.action === "open" ? "a thread" : "closed"}.`);
+    else if (!appendLine(tag)) return;
+    generation.dismissThreadProposal(proposal);
   }
 
   /** Composer `d:`/`tbl:`/`=>` lines: logged as written (a `d:`/`tbl:` dice expression without a
@@ -413,6 +438,7 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     cmdUpdateStorySoFar,
     applySceneClose,
     appendLine,
+    acceptThreadProposal,
     handleComposerSubmit,
     hasSelection: () => selectedText() !== ""
   };

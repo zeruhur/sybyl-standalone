@@ -4,6 +4,7 @@ import { getProvider } from "../lib/providers";
 import { InsertedRange, isInsideCodeBlock, Placement } from "../lib/editorUtils";
 import { LiveOutput } from "../lib/liveOutput";
 import { batched, doneStatus } from "../lib/generation";
+import { openThreads, readThreadOutput, threadInstructions, ThreadProposal } from "../lib/lonelog/threads";
 import { GenerationRequest, NoteFrontMatter, ProviderID, SybylSettings, VaultFile } from "../lib/types";
 import { ActiveNote } from "./useActiveNote";
 import { errorMessage, StatusApi } from "./useStatus";
@@ -16,6 +17,8 @@ interface LastGeneration {
   format: Format;
   maxOutputTokens: number;
   placement: Placement;
+  trackThreads: boolean;
+  playerText?: string;
   insertedText: string;
   range: InsertedRange | null;
 }
@@ -31,10 +34,15 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
 
   const [loading, setLoading] = useState(false);
   const [lastGeneration, setLastGeneration] = useState<LastGeneration | null>(null);
+  // Threads the last answer suggests opening or closing, until the player confirms or dismisses them.
+  const [threadProposals, setThreadProposals] = useState<ThreadProposal[]>([]);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // A note loaded from disk (opened, reloaded, restored) no longer holds the last output where it was.
-  useEffect(() => setLastGeneration(null), [note.noteEpoch]);
+  useEffect(() => {
+    setLastGeneration(null);
+    setThreadProposals([]);
+  }, [note.noteEpoch]);
 
   /** A note's own `provider:` frontmatter overrides the active provider from Settings (and its
    * `model:` overrides the model — see executeGeneration/runRawGeneration). */
@@ -66,13 +74,22 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     format: Format;
     maxOutputTokens: number;
     placement: Placement;
+    trackThreads: boolean;
+    playerText?: string;
     replaceRange: InsertedRange | null;
   }) {
-    const { file, userMessage, format, maxOutputTokens, placement, replaceRange } = args;
+    const { file, userMessage, format, maxOutputTokens, placement, trackThreads, playerText, replaceRange } = args;
     let succeeded = false;
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
+
+    // A regenerate must not read the answer it replaces, or it would carry on from it.
+    const doc = note.currentDoc();
+    const context = replaceRange ? doc.slice(0, replaceRange.from) + doc.slice(replaceRange.to) : doc;
+    const threads = trackThreads ? openThreads(context) : [];
+    const readOutput = (text: string, streaming: boolean) =>
+      trackThreads ? readThreadOutput(text, threads, context, streaming) : { text, proposals: [] };
 
     // Streamed output is written into the editor as it arrives, re-formatted whole each time (the
     // formatters work on the full response: fences, line prefixes, oracle parsing). Updates are
@@ -82,22 +99,25 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     const stream = batched((textSoFar: string) => {
       const view = editorViewRef.current;
       if (!view || activeFileRef.current?.path !== file.path) return;
+      const text = readOutput(textSoFar, true).text;
       if (!live) {
         // Where the output starts is decided by the cursor when the first text arrives.
         insideCodeBlock = isInsideCodeBlock(view);
-        const formatted = format(textSoFar, insideCodeBlock);
+        const formatted = format(text, insideCodeBlock);
         live = replaceRange ? LiveOutput.replace(view, replaceRange, formatted) : LiveOutput.insert(view, placement, formatted);
       } else {
-        live.write(view, format(textSoFar, insideCodeBlock));
+        live.write(view, format(text, insideCodeBlock));
       }
     });
 
     setLoading(true);
+    setThreadProposals([]);
     showStatus("Sybyl: generating...");
     try {
       const provider = getProvider(settings, providerIdFor(file.fm));
+      const message = trackThreads ? `${userMessage}\n\n${threadInstructions(threads)}` : userMessage;
       const request: GenerationRequest = {
-        ...buildRequest(file.fm, userMessage, settings, maxOutputTokens, note.currentDoc()),
+        ...buildRequest(file.fm, message, settings, maxOutputTokens, context, playerText),
         model: file.fm.model
       };
       const response = await provider.generate(request, controller.signal, stream.push);
@@ -105,14 +125,16 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       if (!stillActive(file)) return false;
       const view = editorViewRef.current;
       if (!live) insideCodeBlock = view ? isInsideCodeBlock(view) : false;
-      const formatted = format(response.text, insideCodeBlock);
+      const output = readOutput(response.text, false);
+      const formatted = format(output.text, insideCodeBlock);
       // Commit swaps the streamed text for the final output as one undoable change. Without a live
       // span (nothing streamed, or the editor was remounted mid-stream) it's a plain insert.
       const committed = live && view ? (live as LiveOutput).commit(view, formatted) : null;
       const range =
         committed ??
         (replaceRange ? note.replaceFormatted(formatted, replaceRange) : note.insertFormatted(formatted, placement));
-      setLastGeneration({ filePath: file.path, userMessage, format, maxOutputTokens, placement, insertedText: formatted, range });
+      setLastGeneration({ filePath: file.path, userMessage, format, maxOutputTokens, placement, trackThreads, playerText, insertedText: formatted, range });
+      setThreadProposals(output.proposals);
       flashStatus(doneStatus(response), 7000);
       succeeded = true;
     } catch (error) {
@@ -133,11 +155,16 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     format: Format;
     maxOutputTokens?: number;
     placement?: Placement;
+    /** For answers that move the story: ties them to the open threads and collects the threads they
+     * suggest opening or closing (lib/lonelog/threads.ts). */
+    trackThreads?: boolean;
+    /** What the player wrote, so that the elements it names reach the model (see buildRequest). */
+    playerText?: string;
   }): Promise<boolean> {
     const file = activeFileRef.current;
     if (!file) return false;
-    const { userMessage, format, maxOutputTokens = settings.defaultMaxOutputTokens, placement = "cursor" } = opts;
-    return executeGeneration({ file, userMessage, format, maxOutputTokens, placement, replaceRange: null });
+    const { userMessage, format, maxOutputTokens = settings.defaultMaxOutputTokens, placement = "cursor", trackThreads = false, playerText } = opts;
+    return executeGeneration({ file, userMessage, format, maxOutputTokens, placement, trackThreads, playerText, replaceRange: null });
   }
 
   /** Re-sends the last generation's exact request and swaps its output in place for a fresh one.
@@ -157,8 +184,14 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       format: last.format,
       maxOutputTokens: last.maxOutputTokens,
       placement: last.placement,
+      trackThreads: last.trackThreads,
+      playerText: last.playerText,
       replaceRange
     });
+  }
+
+  function dismissThreadProposal(proposal: ThreadProposal) {
+    setThreadProposals((current) => current.filter((p) => p !== proposal));
   }
 
   function cancelGeneration() {
@@ -216,6 +249,8 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     runGeneration,
     runRawGeneration,
     regenerateLast,
+    threadProposals,
+    dismissThreadProposal,
     cancelGeneration
   };
 }

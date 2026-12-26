@@ -32,6 +32,14 @@ describe("nextSummaryChunk", () => {
     expect(nextSummaryChunk("### S1 *Only*\n@ x")).toBeUndefined();
   });
 
+  it("takes in the last scene when it's being closed", () => {
+    expect(nextSummaryChunk(log, "S2", "S3")).toEqual({ text: "### S3 *Stairs*\n@ Climb", fromLabel: "S3", throughLabel: "S3", startsFresh: false });
+    expect(nextSummaryChunk("### S1 *Only*\n@ x", undefined, "S1")?.throughLabel).toBe("S1");
+    expect(nextSummaryChunk(log, "S3", "S3")).toBeUndefined();
+    // Closing an earlier scene doesn't finish the one in play.
+    expect(nextSummaryChunk(log, undefined, "S1")?.throughLabel).toBe("S2");
+  });
+
   it("starts fresh if the scene it ended at is gone", () => {
     expect(nextSummaryChunk(log, "S9")?.startsFresh).toBe(true);
   });

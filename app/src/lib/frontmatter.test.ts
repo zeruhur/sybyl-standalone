@@ -17,8 +17,12 @@ describe("compileFrontmatter", () => {
     expect(compileFrontmatter(body, 60).pcs).toBe("Mara [PC:Mara|HP 3], Ilo [PC:Ilo|Stress 2]");
   });
 
-  it("leaves pcs alone when no PC tag is in the context window", () => {
+  it("finds a PC tag from before the context window, so pcs doesn't change with it", () => {
     const body = "[PC:Mara|HP 5]\n" + "filler\n".repeat(20);
-    expect(compileFrontmatter(body, 5)).not.toHaveProperty("pcs");
+    expect(compileFrontmatter(body, 5).pcs).toBe("Mara [PC:Mara|HP 5]");
+  });
+
+  it("leaves pcs alone when the log has no PC tag", () => {
+    expect(compileFrontmatter("@ Act", 5)).not.toHaveProperty("pcs");
   });
 });

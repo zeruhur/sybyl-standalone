@@ -274,22 +274,52 @@ Structural / non-AI commands:
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
 
+### Suggested options
+
+What Now and What Can I Do write each option as a note, `(option: Follow the clerk)`. Options are
+only suggestions: the AI doesn't read them later, and reading mode and story export leave them out.
+To take one, play it: declare the action, or log it as a `=>` consequence.
+
 ### Closing a scene
 
 **Close scene** (in the composer, or Close Scene in the palette) opens a short review for the end of
 a scene. Each open thread can be kept, closed, or moved to another state you type. Nothing changes
 until you confirm, and only what you picked changes: each thread change is logged at the end of
-the note (`[Thread:Escape|Open>Closed]`).
+the note (`[Thread:Escape|Open>Closed]`). Tick the box under **Story so far** to also add the scene,
+and any earlier ones not summarized yet, to the story so far (one AI request).
+
+### Threads as memory
+
+The AI doesn't read your whole log. What ties its answers to earlier scenes is your **open threads**:
+each request includes all of them (the 12 most recent, if there are more), each with the last two
+lines tied to it. A line is tied to a thread when it carries the thread's tag:
+
+```
+=> The widow hides a letter. [Thread:The Letter|Open]
+=> The seal is the Guild's. [#Thread:The Letter]
+```
+
+The `#` form only refers to the thread and changes nothing. Sybyl adds it to its own oracle answers,
+consequences and interpretations when they touch an open thread. Add it to your own lines when they
+matter to one.
+
+After an answer, Sybyl may **suggest** opening a new thread or closing one. The suggestion appears
+above the composer: confirm it to log the tag at the end of the note, or dismiss it. Suggestions you
+leave there disappear with the next answer. You don't need threads to play: with none open, the AI
+works from the scene, recent lines, characters, places and clocks. Facts that aren't open questions ("the bridge is gone")
+fit better in an `[N:]` or `[L:]` tag, or in the summary below.
 
 ### Story so far
 
-Sybyl reads the end of the log in full (the last lines set by the context depth in Settings) and
-the state of every tag, but not the plot of older scenes. In a long campaign, run **Update Story So
+Sybyl reads the end of the log (up to 30 lines of play), the current scene, the characters' state,
+the open threads, the elements mentioned recently and any element you name in what you just wrote
+(`@ Go back to Jonah` finds `[N:Jonah Reed|hostile]` wherever it is), but not the plot of older scenes. In a long campaign, run **Update Story So
 Far** now and then: it summarizes the scenes finished since the last update (every scene before
 the one you're in) and merges them into the note's summary. From then on, every AI request
 includes that summary. The summary is saved in the note's frontmatter as `story_so_far`, with
 `story_so_far_through` recording the last scene it covers. See and edit it in the **Info** tab or
-Edit Campaign Info. Clearing it makes the next update start again from the first scene.
+Edit Campaign Info. **Close scene** can run the same update, taking in the scene you're closing; lines
+you add to that scene afterwards aren't picked up. Clearing it makes the next update start again from the first scene.
 
 Every AI-backed command can be **cancelled** mid-flight (the Cancel button in the status message at the top right of the editor) and the
 most recent one can be **regenerated** — re-run with the identical request, swapping its output
