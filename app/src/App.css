@@ -1410,6 +1410,29 @@ input:focus, select:focus {
 }
 
 /* Play composer: the one-line input under the log. A leading ?, @ or -> picks the action. */
+.thread-proposals {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 13px;
+}
+
+.thread-proposal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thread-proposal-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .play-composer {
   flex-shrink: 0;
   border-top: 1px solid var(--border);

@@ -20,6 +20,7 @@ import PlayComposer, { PlayComposerHandle } from "./components/PlayComposer";
 import SideDrawer, { DrawerTab } from "./components/SideDrawer";
 import NoteMenu from "./components/NoteMenu";
 import SelectionBubble, { SelectionBubbleHandle } from "./components/SelectionBubble";
+import ThreadProposals from "./components/ThreadProposals";
 import StatusToast from "./components/StatusToast";
 import { HeadingPickerHandle } from "./components/HeadingPicker";
 import { BookOpen, CaseSensitive, Command, Dices, Ellipsis, Info, LayoutDashboard, ListTree, Menu, Moon, ScrollText, Search, Settings, Sun } from "lucide-react";
@@ -377,6 +378,12 @@ export default function App() {
                   onStrikethrough={formatting.onStrikethrough}
                   onCode={formatting.onCode}
                   onLink={formatting.onLink}
+                />
+                <ThreadProposals
+                  proposals={generation.threadProposals}
+                  disabled={loading}
+                  onAccept={play.acceptThreadProposal}
+                  onDismiss={generation.dismissThreadProposal}
                 />
                 <PlayComposer
                   ref={composerRef}

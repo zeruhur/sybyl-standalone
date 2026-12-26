@@ -1,5 +1,6 @@
 import { applyTag, formatElement, scanTags, TagElement } from "./tags";
-import { isAsideMetaNote, LINE_START_BEAT, splitCompactBeats } from "./beats";
+import { isAsideMetaNote, LINE_START_BEAT, SCENE_LINE, splitCompactBeats } from "./beats";
+import { MAX_CONTEXT_THREADS, openThreads, ThreadMemory } from "./threads";
 
 export interface LonelogContext {
   lastSceneId: string;
@@ -8,7 +9,8 @@ export interface LonelogContext {
   pov: string;
   activeNPCs: string[];
   activeLocations: string[];
-  activeThreads: string[];
+  /** Every open thread in the log, however old, with its latest facts. */
+  openThreads: ThreadMemory[];
   activeClocks: string[];
   activeTracks: string[];
   activeTimers: string[];
@@ -22,20 +24,21 @@ export interface LonelogContext {
 const CONTEXT_TYPES = {
   N: "activeNPCs",
   L: "activeLocations",
-  Thread: "activeThreads",
   Clock: "activeClocks",
   Track: "activeTracks",
   Timer: "activeTimers",
   PC: "pcState"
 } as const;
 
-/** A scene header (trimmed line): optional heading marks, optional storyline prefix, `S#`, and the
- * `*description*` (required, even empty). Groups: storyline prefix (`T2-`), scene number, description. */
-export const SCENE_LINE = /^(?:#+\s+)?(T\d+-)?S(\d+[\w.]*)\s*\*([^*]*)\*/;
+export { SCENE_LINE };
 
-/** Builds the Lonelog context sent with each request. Scene and beats come from the last
- * `depthLines` lines. Tags accumulate (Lonelog v1.7 §4.1), so each element's state is replayed
- * from the whole log, but only elements mentioned in those last lines are included. */
+/** The most beats sent with a request. */
+const MAX_RECENT_BEATS = 30;
+
+/** Builds the Lonelog context sent with each request. Beats come from the last `depthLines` lines.
+ * Tags accumulate (Lonelog v1.7 §4.1), so each element's state is replayed from the whole log, but
+ * only elements mentioned in those last lines are included. What the model must never lose is
+ * included wherever it was logged: the current scene, the PCs and the open threads (threads.ts). */
 export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogContext {
   const bodyWithoutFM = noteBody.replace(/^---[\s\S]*?---\r?\n/, "");
   const lines = bodyWithoutFM.split(/\r?\n/);
@@ -46,7 +49,7 @@ export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogC
     pov: "",
     activeNPCs: [],
     activeLocations: [],
-    activeThreads: [],
+    openThreads: openThreads(bodyWithoutFM).slice(-MAX_CONTEXT_THREADS),
     activeClocks: [],
     activeTracks: [],
     activeTimers: [],
@@ -57,16 +60,20 @@ export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogC
 
   const sceneRe = SCENE_LINE;
   const beatRe = LINE_START_BEAT;
-  // Tag-only lines, plus the continuation and closing lines of a multi-line tag (§4.1.8).
-  const skipRe = /^(#|---|>\s*\[|\[#?[A-Z][A-Za-z]*:|\|)|^\]$/;
+  // Tag-only lines, the continuation and closing lines of a multi-line tag (§4.1.8), code fences and
+  // prose block marks.
+  const skipRe = /^(#|```|~~~|\\?---|>\s*\[|\[#?[A-Z][A-Za-z]*:|\|)|^\]$/;
 
-  for (const rawLine of window) {
-    const line = rawLine.trim();
-    const sceneMatch = line.match(sceneRe);
+  for (const rawLine of lines) {
+    const sceneMatch = rawLine.trim().match(sceneRe);
     if (sceneMatch) {
       ctx.lastSceneId = `${sceneMatch[1] ?? ""}S${sceneMatch[2]}`;
       ctx.lastSceneDesc = sceneMatch[3].trim();
     }
+  }
+
+  for (const rawLine of window) {
+    const line = rawLine.trim();
     if (beatRe.test(line)) {
       ctx.recentBeats.push(...splitCompactBeats(line));
     } else if (line.length > 0 && !skipRe.test(line) && !sceneRe.test(line) && !isAsideMetaNote(line)) {
@@ -92,16 +99,16 @@ export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogC
   const mentioned = new Set<string>();
   for (const occ of scanTags(bodyWithoutFM)) {
     const key = applyTag(state, occ);
-    if (key && occ.index >= windowStart) mentioned.add(key);
+    if (key && (occ.type === "PC" || occ.index >= windowStart)) mentioned.add(key);
   }
   for (const key of mentioned) {
     const el = state.get(key);
-    if (!el) continue;
+    if (!el || el.type === "Thread") continue;
     if (el.type in CONTEXT_TYPES) ctx[CONTEXT_TYPES[el.type as keyof typeof CONTEXT_TYPES]].push(formatElement(el));
     else ctx.otherTags.push(`[${el.type}:${formatElement(el)}]`);
   }
 
-  ctx.recentBeats = ctx.recentBeats.slice(-10);
+  ctx.recentBeats = ctx.recentBeats.slice(-MAX_RECENT_BEATS);
   return ctx;
 }
 
@@ -114,8 +121,12 @@ export function serializeContext(ctx: LonelogContext): string {
   if (ctx.activeLocations.length) {
     lines.push(`Locations: ${ctx.activeLocations.map((state) => `[L:${state}]`).join(" ")}`);
   }
-  if (ctx.activeThreads.length) {
-    lines.push(`Threads: ${ctx.activeThreads.map((state) => `[Thread:${state}]`).join(" ")}`);
+  if (ctx.openThreads.length) {
+    lines.push("Open threads, with the latest facts known about each:");
+    for (const thread of ctx.openThreads) {
+      lines.push(`  [Thread:${thread.name}|${thread.state}]`);
+      thread.facts.forEach((fact) => lines.push(`    ${fact}`));
+    }
   }
   if (ctx.activeClocks.length) {
     lines.push(`Clocks: ${ctx.activeClocks.map((state) => `[Clock:${state}]`).join(" ")}`);

@@ -6,6 +6,25 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+Sybyl now remembers your story threads, so its answers follow from what happened earlier.
+
+### Added
+- Every AI request for play includes **all your open threads**, however long ago you opened them,
+  each with the last two things that happened to it. Oracle answers, consequences and
+  interpretations mark the thread they touch with a reference such as `[#Thread:The Letter]`, and
+  that is how the facts add up. You can add the same reference to your own lines.
+- Sybyl can **suggest opening or closing a thread** after an answer. The suggestion appears above
+  the composer, and nothing is logged until you confirm it.
+
+### Changed
+- What Now, What Can I Do and Start Scene build on recent consequences and open threads.
+- The AI reads up to 30 recent lines of play, up from 10.
+
+### Fixed
+- In a long scene, the AI lost the current scene, the characters' state and older threads.
+- Code block markers took up part of the few recent lines the AI could read.
+- **Regenerate** sent the AI the answer it was about to replace.
+
 ## v0.19.1 - 2026-12-14
 
 A new logo and app icon.

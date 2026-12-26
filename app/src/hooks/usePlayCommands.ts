@@ -14,6 +14,7 @@ import {
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
 import { CounterType, newElementTag, threadStateTag } from "../lib/lonelog/tagActions";
+import { proposalTag, ThreadProposal } from "../lib/lonelog/threads";
 import type { SceneCloseResult } from "../components/CloseSceneModal";
 import { buildSummaryPrompt, nextSummaryChunk } from "../lib/lonelog/storySummary";
 import { NoteFrontMatter, SybylSettings } from "../lib/types";
@@ -67,6 +68,7 @@ Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
     return runGeneration({
       userMessage: message,
       placement,
+      trackThreads: true,
       format: (text, insideCodeBlock) => {
         if (oracleResult) {
           return formatAskOracle(question, oracleResult, text, lonelogOpts(insideCodeBlock));
@@ -81,9 +83,9 @@ Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
     const counter = activeFileRef.current?.fm.scene_counter ?? 1;
     const anchor = sceneDesc
       ? `the atmosphere and setting of: "${sceneDesc}"`
-      : "a fitting location and atmosphere for the story so far, choosing one that makes sense given the established scene context";
+      : "a fitting location and atmosphere for the story so far, choosing one that follows from the latest consequences or an open thread";
     const inserted = await runGeneration({
-      userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. No dialogue. No PC actions. No additional commentary.`,
+      userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. Stay consistent with the latest beats and the facts of the open threads. No dialogue. No PC actions. No additional commentary.`,
       placement,
       format: (text) => formatStartScene(text, `S${counter}`, sceneDesc, lonelogOpts())
     });
@@ -101,6 +103,7 @@ Roll result: ${roll}` : "";
       userMessage: `PC action: ${action}${rollLine}
 Describe only the consequences and world reaction. Do not describe the PC's action.`,
       placement,
+      trackThreads: true,
       format: (text, insideCodeBlock) => formatDeclareAction(action, roll, text, lonelogOpts(insideCodeBlock))
     });
   }
@@ -110,7 +113,8 @@ Describe only the consequences and world reaction. Do not describe the PC's acti
       userMessage: `Interpret this oracle result in the context of the current scene: "${oracle}"
 Neutral, third-person, 2-3 lines. No dramatic language.`,
       format: (text, insideCodeBlock) => formatInterpretOracle(text, lonelogOpts(insideCodeBlock)),
-      placement
+      placement,
+      trackThreads: true
     });
   }
 
@@ -201,7 +205,7 @@ Keep it concise — 4 bullet points, one short sentence each.`;
   async function cmdWhatNow(placement: Placement = "cursor") {
     return runGeneration({
       placement,
-      userMessage: "Based on the current scene context, suggest 1-2 possible consequences or complications. Present them as neutral options, not as narrative outcomes. Do not choose between them.",
+      userMessage: "Based on the current scene context, suggest 1-2 possible consequences or complications. Each must follow from something already in the log: a recent consequence, or an open thread and its known facts. Present them as neutral options, not as narrative outcomes. Do not choose between them.",
       format: (text, insideCodeBlock) => formatSuggestConsequence(text, lonelogOpts(insideCodeBlock))
     });
   }
@@ -209,7 +213,7 @@ Keep it concise — 4 bullet points, one short sentence each.`;
   async function cmdWhatCanIDo(placement: Placement = "cursor") {
     return runGeneration({
       placement,
-      userMessage: "The player is stuck. Based on the current scene context, suggest exactly 3 concrete actions the PC could take next. Present them as neutral options numbered 1–3. Do not resolve or narrate any outcome. Do not recommend one over another.",
+      userMessage: "The player is stuck. Based on the current scene context, suggest exactly 3 concrete actions the PC could take next. Where open threads offer a lead, at least one action should pursue one. Present them as neutral options numbered 1–3. Do not resolve or narrate any outcome. Do not recommend one over another.",
       format: (text, insideCodeBlock) => formatSuggestConsequence(text, lonelogOpts(insideCodeBlock))
     });
   }
@@ -352,6 +356,15 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     return true;
   }
 
+  /** Logs a thread change the last answer suggested, once the player confirms it. */
+  function acceptThreadProposal(proposal: ThreadProposal) {
+    // Checked again: the log may have changed since the answer came in.
+    const tag = proposalTag(proposal, note.currentDoc());
+    if (!tag) status.flashStatus(`Sybyl: nothing to change, "${proposal.name}" is already ${proposal.action === "open" ? "a thread" : "closed"}.`);
+    else if (!appendLine(tag)) return;
+    generation.dismissThreadProposal(proposal);
+  }
+
   /** Composer `d:`/`tbl:`/`=>` lines: logged as written (a `d:`/`tbl:` dice expression without a
    * result is rolled first). */
   function logComposerLine(intent: ComposerIntent): boolean {
@@ -413,6 +426,7 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     cmdUpdateStorySoFar,
     applySceneClose,
     appendLine,
+    acceptThreadProposal,
     handleComposerSubmit,
     hasSelection: () => selectedText() !== ""
   };

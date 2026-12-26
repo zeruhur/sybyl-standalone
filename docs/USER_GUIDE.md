@@ -281,10 +281,30 @@ a scene. Each open thread can be kept, closed, or moved to another state you typ
 until you confirm, and only what you picked changes: each thread change is logged at the end of
 the note (`[Thread:Escape|Open>Closed]`).
 
+### Threads as memory
+
+The AI doesn't read your whole log. What ties its answers to earlier scenes is your **open threads**:
+each request includes all of them (the 12 most recent, if there are more), each with the last two
+lines tied to it. A line is tied to a thread when it carries the thread's tag:
+
+```
+=> The widow hides a letter. [Thread:The Letter|Open]
+=> The seal is the Guild's. [#Thread:The Letter]
+```
+
+The `#` form only refers to the thread and changes nothing. Sybyl adds it to its own oracle answers,
+consequences and interpretations when they touch an open thread. Add it to your own lines when they
+matter to one.
+
+After an answer, Sybyl may **suggest** opening a new thread or closing one. The suggestion appears
+above the composer: confirm it to log the tag at the end of the note, or dismiss it. Suggestions you
+leave there disappear with the next answer. Facts that aren't open questions ("the bridge is gone")
+fit better in an `[N:]` or `[L:]` tag, or in the summary below.
+
 ### Story so far
 
-Sybyl reads the end of the log in full (the last lines set by the context depth in Settings) and
-the state of every tag, but not the plot of older scenes. In a long campaign, run **Update Story So
+Sybyl reads the end of the log (up to 30 lines of play), the current scene, the characters' state,
+the open threads and the elements mentioned recently, but not the plot of older scenes. In a long campaign, run **Update Story So
 Far** now and then: it summarizes the scenes finished since the last update (every scene before
 the one you're in) and merges them into the note's summary. From then on, every AI request
 includes that summary. The summary is saved in the note's frontmatter as `story_so_far`, with
