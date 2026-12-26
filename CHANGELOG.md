@@ -6,6 +6,8 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+## v0.20.0 - 2026-12-26
+
 Sybyl now remembers your story threads, so its answers follow from what happened earlier.
 
 ### Added
@@ -15,7 +17,6 @@ Sybyl now remembers your story threads, so its answers follow from what happened
   that is how the facts add up. You can add the same reference to your own lines.
 - Sybyl can **suggest opening or closing a thread** after an answer. The suggestion appears above
   the composer, and nothing is logged until you confirm it.
-
 - **Name a character, a place or a clock** in an action, a question or a scene description, and the
   AI gets its current state, even if its tag is far back in the log.
 - **Close scene** offers to add the scene to the story so far, so the summary keeps up as you play.

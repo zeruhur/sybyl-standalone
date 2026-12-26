@@ -46,7 +46,9 @@ Sybyl is a solo-TTRPG arbiter tool: a neutral, third-person-only assistant that 
   - `usePlayCommands` — `appendLine()` (adds a line at the end of the log through `lib/composer.ts`'s `appendLogLine`; used by the composer's log modes and the Dashboard's controls, whose tags come from `lib/lonelog/tagActions.ts`), `cmdNewElement()`, the play commands (`play*` actions shared by palette and composer, which pass a `Placement`), header/template/Edit Campaign Info commands, and the composer's `handleComposerSubmit`/`logComposerLine`.
   - `useSourceCommands` — Add Source File, remove source, Ask the Rules, Generate Character, Digest Source (prefer `game_context`, fall back to picking a source).
 
-## Current status (as of 2026-12-14)
+## Current status (as of 2026-12-26)
+
+**v0.20.0 (2026-12-26)**: story continuity without a huge context. Open threads as the model's memory, with thread changes proposed to the player (`lonelog/threads.ts`); the current scene and PCs always in the context, plus elements the player names; 30 recent beats instead of 10; What Now/What Can I Do options logged as `(option: …)` notes; Close scene can update the story so far (off by default). Covered by tests only: not yet tried in the running app or against a real model.
 
 **v0.19.1 (2026-12-14)**: the new logo and app icon from PR #1 (an eye with a d20 iris). Icons are built by `npm run icons` (`app/scripts/build-icons.mjs`, `sharp`) from the three SVGs in `src-tauri/icons/source/`, one artwork per size range; don't run `tauri icon` against `src-tauri/icons/` (see `docs/BUILDING.md`).
 
