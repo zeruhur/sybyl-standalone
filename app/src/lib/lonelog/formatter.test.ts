@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAdventureSeed, formatAskOracle, formatDeclareAction, formatInterpretOracle, formatOptions } from "./formatter";
+import { formatAdventureSeed, formatAskOracle, formatDeclareAction, formatInterpretOracle, formatOptions, formatSpeak } from "./formatter";
 import { parseLonelogContext } from "./parser";
 import { nextSummaryChunk } from "./storySummary";
 import { openThreads } from "./threads";
@@ -20,6 +20,41 @@ it("writes one => per consequence, whatever symbol the model used", () => {
   expect(formatDeclareAction("Knock", "", answer, opts)).toBe(`@ Knock\n${lines}`);
   expect(formatAskOracle("Here?", "Yes", answer, opts)).toBe(`? Here?\n-> Yes\n${lines}`);
   expect(formatInterpretOracle(answer, opts)).toBe(lines);
+});
+
+describe("dialogue", () => {
+  const opts = { wrapInCodeBlock: false, pcName: "Wren Hale" };
+
+  it("keeps speech as dialogue lines, however the model marked the speaker", () => {
+    const answer = [
+      '=> N (Marta): "Not here." [#Thread:The Letter]',
+      '[N:Marta|afraid]: "Go." =>',
+      '**Marta:** «Go.»',
+      'N:Marta: (whispers) “Go.”',
+      'N: "Who is it?"',
+      '=> Jonah Reed: "Traitor!"',
+      '=> The letter says: "Come alone."',
+      "She closes the door."
+    ].join("\n");
+    expect(formatDeclareAction("Ask Marta", "", answer, opts)).toBe(
+      [
+        "@ Ask Marta",
+        'N (Marta): "Not here." [#Thread:The Letter]',
+        'N (Marta): "Go."',
+        "N (Marta): «Go.»",
+        'N (Marta): (whispers) “Go.”',
+        'N: "Who is it?"',
+        'N (Jonah Reed): "Traitor!"',
+        '=> The letter says: "Come alone."',
+        "=> She closes the door."
+      ].join("\n")
+    );
+  });
+
+  it("drops lines that speak for the PC", () => {
+    const answer = 'PC: "Please."\nWren: "Please."\nN (Wren Hale): "Please."\nN (Marta): "No."';
+    expect(formatSpeak('PC: "Open up."', "2d6=5 -> Fail", answer, opts)).toBe('PC: "Open up."\nd: 2d6=5 -> Fail\nN (Marta): "No."');
+  });
 });
 
 describe("formatOptions", () => {

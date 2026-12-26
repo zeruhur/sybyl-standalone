@@ -6,6 +6,16 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+### Added
+- **Speak** in the composer: write what your character says and the others answer in their own words.
+  Pick the chip, or start the line with `PC:`. It logs Lonelog dialogue lines, such as
+  `PC: "Who sent you?"` and `N (Marta): "Not here."`. You can add a roll, as in an action.
+
+### Fixed
+- Characters now speak in direct speech, in every kind of answer. Their words used to be reported as
+  `=>` consequences ("Marta says that…"), and even real dialogue lines were turned into consequences.
+- Reading mode and Export Story ran consecutive lines of dialogue together. Each now stands alone.
+
 ## v0.20.0 - 2026-12-26
 
 Sybyl now remembers your story threads, so its answers follow from what happened earlier.

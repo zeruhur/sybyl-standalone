@@ -1,5 +1,5 @@
 import { PromptField } from "../components/PromptModal";
-import { appendLogLine, buildLogLine, ComposerIntent, isLogMode } from "../lib/composer";
+import { appendLogLine, buildLogLine, buildSpeechLine, ComposerIntent, isLogMode } from "../lib/composer";
 import { getSelection, Placement } from "../lib/editorUtils";
 import { todayIsoDate } from "../lib/frontmatter";
 import { parseLonelogOracleResponse } from "../lib/generation";
@@ -11,6 +11,7 @@ import {
   formatInterpretOracle,
   formatStartScene,
   formatOptions,
+  formatSpeak,
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
 import { CounterType, newElementTag, threadStateTag } from "../lib/lonelog/tagActions";
@@ -29,6 +30,9 @@ const ASK_ORACLE_FIELDS: PromptField[] = [
 ];
 
 const CAMPAIGN_INFO_KEYS = ["title", "player", "ruleset", "genre", "start_date", "tools", "themes", "tone", "notes"] as const;
+
+/** Repeats the system prompt's dialogue rule next to the request: small models miss it otherwise. */
+const SPEECH = 'If a character speaks or answers, write their actual words on a separate line: N (Name): "..."';
 
 /** What suggestions may grow from. Threads are one source among several: a log may have none open,
  * and even with some open the best lead can be a character, a place or a clock. */
@@ -53,7 +57,7 @@ export function usePlayCommands(options: {
   const { openModal, closeModal } = modals;
 
   function lonelogOpts(noWrap = false): LonelogFormatOptions {
-    return { wrapInCodeBlock: !noWrap && (settings.lonelogWrapCodeBlock ?? true) };
+    return { wrapInCodeBlock: !noWrap && (settings.lonelogWrapCodeBlock ?? true), pcName: activeFileRef.current?.fm.pc_name };
   }
 
   function selectedText(): string {
@@ -66,10 +70,10 @@ export function usePlayCommands(options: {
     const message = oracleResult
       ? `Oracle question: ${question}
 Oracle result: ${oracleResult}
-Interpret this result in the context of the scene. Third person, neutral, 2-3 lines.`
+Interpret this result in the context of the scene. Third person, neutral, 2-3 lines. ${SPEECH}`
       : `Oracle question: ${question}
 Oracle mode: ${file?.fm.oracle_mode ?? "yes-no"}
-Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
+Run the oracle and give the result plus a 1-2 line neutral interpretation. ${SPEECH}`;
     return runGeneration({
       userMessage: message,
       playerText: `${question}\n${oracleResult}`,
@@ -108,7 +112,7 @@ Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
 Roll result: ${roll}` : "";
     return runGeneration({
       userMessage: `PC action: ${action}${rollLine}
-Describe only the consequences and world reaction. Do not describe the PC's action.`,
+Describe only the consequences and world reaction. Do not describe the PC's action. ${SPEECH}`,
       playerText: `${action}\n${roll}`,
       placement,
       trackThreads: true,
@@ -116,10 +120,25 @@ Describe only the consequences and world reaction. Do not describe the PC's acti
     });
   }
 
+  /** The PC speaks, and whoever hears it answers in direct speech. */
+  async function playSpeak(speech: string, roll: string, speaker?: string, placement: Placement = "cursor"): Promise<boolean> {
+    const pcLine = buildSpeechLine(speech, speaker);
+    const rollLine = roll ? `\nRoll result: ${roll}` : "";
+    return runGeneration({
+      userMessage: `The PC speaks:
+${pcLine}${rollLine}
+Write how the characters present answer, in their own words: 1-3 lines, each N (Name): "What they say." Use N (Role) for someone without a name. Add a "=>" line only if something changes beyond the words. If nobody can or will answer, write one "=>" line saying so. Do not repeat or continue what the PC says.`,
+      playerText: `${speech}\n${roll}`,
+      placement,
+      trackThreads: true,
+      format: (text, insideCodeBlock) => formatSpeak(pcLine, roll, text, lonelogOpts(insideCodeBlock))
+    });
+  }
+
   async function playInterpretOracle(oracle: string, placement: Placement = "below-selection"): Promise<boolean> {
     return runGeneration({
       userMessage: `Interpret this oracle result in the context of the current scene: "${oracle}"
-Neutral, third-person, 2-3 lines. No dramatic language.`,
+Neutral, third-person, 2-3 lines. No dramatic language. ${SPEECH}`,
       playerText: oracle,
       format: (text, insideCodeBlock) => formatInterpretOracle(text, lonelogOpts(insideCodeBlock)),
       placement,
@@ -409,6 +428,8 @@ Keep it concise — 4 bullet points, one short sentence each.`;
         return playAskOracle(intent.text, intent.detail, "end-of-note");
       case "action":
         return playDeclareAction(intent.text, intent.detail, "end-of-note");
+      case "speak":
+        return playSpeak(intent.text, intent.detail, intent.speaker, "end-of-note");
       case "scene":
         return playStartScene(intent.text, "end-of-note");
       case "interpret": {

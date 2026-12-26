@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendLogLine, buildLogLine, composerIntentReady, detectPrefixMode, parseComposerInput, rollLogText } from "./composer";
+import { appendLogLine, buildLogLine, buildSpeechLine, composerIntentReady, detectPrefixMode, parseComposerInput, rollLogText } from "./composer";
 import { queueDice } from "../test/random";
 
 describe("parseComposerInput", () => {
@@ -27,6 +27,14 @@ describe("parseComposerInput", () => {
   it("treats -> as interpret, not as an oracle", () => {
     expect(detectPrefixMode("-> Yes, and")).toBe("interpret");
     expect(parseComposerInput("-> Yes, and", "oracle")).toEqual({ mode: "interpret", text: "Yes, and", detail: "" });
+  });
+
+  it("reads what the PC says, with its roll, from the chip or the PC: prefix", () => {
+    expect(parseComposerInput("Who sent you? d: 2d6=9 -> Success", "speak")).toEqual({ mode: "speak", text: "Who sent you?", detail: "2d6=9 -> Success" });
+    expect(parseComposerInput("PC (Mara): Wait -> no!", "oracle")).toEqual({ mode: "speak", text: "Wait -> no!", detail: "", speaker: "Mara" });
+    expect(parseComposerInput("PC:", "oracle").text).toBe("");
+    expect(buildSpeechLine("Who sent you?")).toBe('PC: "Who sent you?"');
+    expect(buildSpeechLine('[whispers] "Wait."', "Mara")).toBe('PC (Mara): [whispers] "Wait."');
   });
 
   it("falls back to the chip-selected mode without a prefix", () => {
