@@ -32,6 +32,7 @@ import { isAndroid } from "./lib/vault";
 import { StoryMode } from "./lib/lonelog/story";
 import { extractDashboard, ThreadState } from "./lib/lonelog/dashboard";
 import { extractOutline, sceneAtLine } from "./lib/lonelog/outline";
+import { nextSummaryChunk } from "./lib/lonelog/storySummary";
 import { VaultFile } from "./lib/types";
 import { useStatus } from "./hooks/useStatus";
 import { useSettings } from "./hooks/useSettings";
@@ -92,7 +93,7 @@ export default function App() {
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("toolkit");
   const [userGuideOpen, setUserGuideOpen] = useState(false);
   // The end-of-scene review, with the scene and open threads as they were when it opened.
-  const [closeScene, setCloseScene] = useState<{ sceneLabel?: string; threads: ThreadState[] } | null>(null);
+  const [closeScene, setCloseScene] = useState<{ sceneLabel?: string; threads: ThreadState[]; storyRange?: string } | null>(null);
   const [version, setVersion] = useState("");
 
   const note = useActiveNote({ vault, settings, status, onSelect: () => setSidebarOpen(false) });
@@ -163,8 +164,11 @@ export default function App() {
     const doc = note.currentDoc();
     const view = note.editorViewRef.current;
     const cursorLine = view ? view.state.doc.lineAt(view.state.selection.main.head).number : doc.split("\n").length;
+    const sceneLabel = sceneAtLine(extractOutline(doc), cursorLine)?.label;
+    const chunk = nextSummaryChunk(doc, activeFileRef.current.fm.story_so_far_through, sceneLabel);
     setCloseScene({
-      sceneLabel: sceneAtLine(extractOutline(doc), cursorLine)?.label,
+      sceneLabel,
+      storyRange: chunk && (chunk.fromLabel === chunk.throughLabel ? chunk.fromLabel : `${chunk.fromLabel}-${chunk.throughLabel}`),
       threads: extractDashboard(doc).threads.filter((t) => t.state.toLowerCase() !== "closed")
     });
   }
@@ -511,9 +515,10 @@ export default function App() {
         <CloseSceneModal
           sceneLabel={closeScene.sceneLabel}
           openThreads={closeScene.threads}
+          storyRange={closeScene.storyRange}
           onConfirm={(result) => {
             setCloseScene(null);
-            play.applySceneClose(result);
+            play.applySceneClose(result, closeScene.sceneLabel);
           }}
           onCancel={() => setCloseScene(null)}
         />

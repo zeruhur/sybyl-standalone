@@ -285,7 +285,8 @@ To take one, play it: declare the action, or log it as a `=>` consequence.
 **Close scene** (in the composer, or Close Scene in the palette) opens a short review for the end of
 a scene. Each open thread can be kept, closed, or moved to another state you type. Nothing changes
 until you confirm, and only what you picked changes: each thread change is logged at the end of
-the note (`[Thread:Escape|Open>Closed]`).
+the note (`[Thread:Escape|Open>Closed]`). Tick the box under **Story so far** to also add the scene,
+and any earlier ones not summarized yet, to the story so far (one AI request).
 
 ### Threads as memory
 
@@ -311,12 +312,14 @@ fit better in an `[N:]` or `[L:]` tag, or in the summary below.
 ### Story so far
 
 Sybyl reads the end of the log (up to 30 lines of play), the current scene, the characters' state,
-the open threads and the elements mentioned recently, but not the plot of older scenes. In a long campaign, run **Update Story So
+the open threads, the elements mentioned recently and any element you name in what you just wrote
+(`@ Go back to Jonah` finds `[N:Jonah Reed|hostile]` wherever it is), but not the plot of older scenes. In a long campaign, run **Update Story So
 Far** now and then: it summarizes the scenes finished since the last update (every scene before
 the one you're in) and merges them into the note's summary. From then on, every AI request
 includes that summary. The summary is saved in the note's frontmatter as `story_so_far`, with
 `story_so_far_through` recording the last scene it covers. See and edit it in the **Info** tab or
-Edit Campaign Info. Clearing it makes the next update start again from the first scene.
+Edit Campaign Info. **Close scene** can run the same update, taking in the scene you're closing; lines
+you add to that scene afterwards aren't picked up. Clearing it makes the next update start again from the first scene.
 
 Every AI-backed command can be **cancelled** mid-flight (the Cancel button in the status message at the top right of the editor) and the
 most recent one can be **regenerated** — re-run with the identical request, swapping its output

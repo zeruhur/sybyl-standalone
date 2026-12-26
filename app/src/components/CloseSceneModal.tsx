@@ -9,12 +9,16 @@ export interface ThreadChange {
 
 export interface SceneCloseResult {
   threadChanges: ThreadChange[];
+  /** The scene being closed, when the player asked to add it to the story so far. */
+  updateStory: boolean;
 }
 
 interface CloseSceneModalProps {
   /** The scene being closed (`S7`), if the cursor is in one. */
   sceneLabel?: string;
   openThreads: ThreadState[];
+  /** The scenes a story-so-far update would add (`S4`, `S4-S7`); undefined when there are none. */
+  storyRange?: string;
   onConfirm: (result: SceneCloseResult) => void;
   onCancel: () => void;
 }
@@ -23,9 +27,11 @@ type ThreadChoice = "keep" | "close" | "other";
 
 /** End-of-scene review: each open thread kept, closed or moved to another state. Nothing changes
  * unless the player picks it. */
-export default function CloseSceneModal({ sceneLabel, openThreads, onConfirm, onCancel }: CloseSceneModalProps) {
+export default function CloseSceneModal({ sceneLabel, openThreads, storyRange, onConfirm, onCancel }: CloseSceneModalProps) {
   const [choices, setChoices] = useState<Record<string, ThreadChoice>>({});
   const [otherStates, setOtherStates] = useState<Record<string, string>>({});
+
+  const [updateStory, setUpdateStory] = useState(false);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,7 +41,7 @@ export default function CloseSceneModal({ sceneLabel, openThreads, onConfirm, on
       const to = choice === "close" ? "Closed" : choice === "other" ? (otherStates[thread.name] ?? "").trim() : "";
       if (to && to !== thread.state) threadChanges.push({ name: thread.name, from: thread.state, to });
     }
-    onConfirm({ threadChanges });
+    onConfirm({ threadChanges, updateStory });
   }
 
   return (
@@ -71,6 +77,16 @@ export default function CloseSceneModal({ sceneLabel, openThreads, onConfirm, on
               </div>
             );
           })}
+
+          {storyRange && (
+            <>
+              <h3>Story so far</h3>
+              <label className="close-scene-story">
+                <input type="checkbox" checked={updateStory} onChange={(e) => setUpdateStory(e.target.checked)} />
+                <span>Add {storyRange} to the summary the AI reads (one AI request)</span>
+              </label>
+            </>
+          )}
 
           <div className="modal-actions">
             <button type="button" onClick={onCancel}>Cancel</button>

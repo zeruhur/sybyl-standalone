@@ -35,11 +35,30 @@ export { SCENE_LINE };
 /** The most beats sent with a request. */
 const MAX_RECENT_BEATS = 30;
 
+/** Words of a name too common to stand for it ("The Guild", "La Volpe"). */
+const NAME_STOPWORDS = new Set(["the", "and", "von", "van", "der", "die", "das", "del", "della", "delle", "dei", "degli", "gli", "les", "des", "las", "los", "una", "uno"]);
+
+function hasWord(text: string, word: string, flags: string): boolean {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, `u${flags}`).test(text);
+}
+
+/** Whether the player's text names an element: its whole name in any case or, for a character or a
+ * place, one capitalized word of it written the same way ("Oswin" for "Oswin Hale"). */
+export function namesElement(text: string, type: string, name: string): boolean {
+  if (hasWord(text, name, "i")) return true;
+  if (type !== "N" && type !== "L") return false;
+  return name
+    .split(/[^\p{L}\p{N}]+/u)
+    .some((word) => word.length >= 3 && /^\p{Lu}/u.test(word) && !NAME_STOPWORDS.has(word.toLowerCase()) && hasWord(text, word, ""));
+}
+
 /** Builds the Lonelog context sent with each request. Beats come from the last `depthLines` lines.
  * Tags accumulate (Lonelog v1.7 §4.1), so each element's state is replayed from the whole log, but
- * only elements mentioned in those last lines are included. What the model must never lose is
+ * only elements mentioned in those last lines, or named in `playerText` (what the player just
+ * wrote), are included. What the model must never lose is
  * included wherever it was logged: the current scene, the PCs and the open threads (threads.ts). */
-export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogContext {
+export function parseLonelogContext(noteBody: string, depthLines = 60, playerText = ""): LonelogContext {
   const bodyWithoutFM = noteBody.replace(/^---[\s\S]*?---\r?\n/, "");
   const lines = bodyWithoutFM.split(/\r?\n/);
   const window = lines.slice(-depthLines);
@@ -100,6 +119,9 @@ export function parseLonelogContext(noteBody: string, depthLines = 60): LonelogC
   for (const occ of scanTags(bodyWithoutFM)) {
     const key = applyTag(state, occ);
     if (key && (occ.type === "PC" || occ.index >= windowStart)) mentioned.add(key);
+  }
+  if (playerText) {
+    for (const [key, el] of state) if (namesElement(playerText, el.type, el.name)) mentioned.add(key);
   }
   for (const key of mentioned) {
     const el = state.get(key);

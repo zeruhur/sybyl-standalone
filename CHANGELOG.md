@@ -16,6 +16,11 @@ Sybyl now remembers your story threads, so its answers follow from what happened
 - Sybyl can **suggest opening or closing a thread** after an answer. The suggestion appears above
   the composer, and nothing is logged until you confirm it.
 
+- **Name a character, a place or a clock** in an action, a question or a scene description, and the
+  AI gets its current state, even if its tag is far back in the log.
+- **Close scene** offers to add the scene to the story so far, so the summary keeps up as you play.
+  It's a box to tick, off by default, since it makes an AI request.
+
 ### Changed
 - What Now, What Can I Do and Start Scene build on what the log has established: recent
   consequences, characters, places, clocks or open threads, whichever fits. No open thread is needed.

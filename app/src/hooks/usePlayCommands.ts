@@ -72,6 +72,7 @@ Oracle mode: ${file?.fm.oracle_mode ?? "yes-no"}
 Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
     return runGeneration({
       userMessage: message,
+      playerText: `${question}\n${oracleResult}`,
       placement,
       trackThreads: true,
       format: (text, insideCodeBlock) => {
@@ -91,6 +92,7 @@ Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
       : "a fitting location and atmosphere for the story so far, choosing one that follows from what the log has established, or that suits the genre and tone if the story is only beginning";
     const inserted = await runGeneration({
       userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. Stay consistent with everything the log has established. No dialogue. No PC actions. No additional commentary.`,
+      playerText: sceneDesc,
       placement,
       format: (text) => formatStartScene(text, `S${counter}`, sceneDesc, lonelogOpts())
     });
@@ -107,6 +109,7 @@ Roll result: ${roll}` : "";
     return runGeneration({
       userMessage: `PC action: ${action}${rollLine}
 Describe only the consequences and world reaction. Do not describe the PC's action.`,
+      playerText: `${action}\n${roll}`,
       placement,
       trackThreads: true,
       format: (text, insideCodeBlock) => formatDeclareAction(action, roll, text, lonelogOpts(insideCodeBlock))
@@ -117,6 +120,7 @@ Describe only the consequences and world reaction. Do not describe the PC's acti
     return runGeneration({
       userMessage: `Interpret this oracle result in the context of the current scene: "${oracle}"
 Neutral, third-person, 2-3 lines. No dramatic language.`,
+      playerText: oracle,
       format: (text, insideCodeBlock) => formatInterpretOracle(text, lonelogOpts(insideCodeBlock)),
       placement,
       trackThreads: true
@@ -319,24 +323,27 @@ Keep it concise — 4 bullet points, one short sentence each.`;
     );
   }
 
-  /** Applies an end-of-scene review: logs each thread change as one tag per line. */
-  function applySceneClose(result: SceneCloseResult) {
+  /** Applies an end-of-scene review: logs each thread change as one tag per line, then, if asked,
+   * adds the scene to the story so far. */
+  function applySceneClose(result: SceneCloseResult, sceneLabel?: string) {
     const lines = result.threadChanges.map((c) => threadStateTag(c.name, c.from, c.to));
     if (lines.length === 0) {
       status.flashStatus("Scene closed. No thread changed.");
+    } else if (!appendLine(lines.join("\n"))) {
       return;
-    }
-    if (appendLine(lines.join("\n"))) {
+    } else {
       status.flashStatus(`Scene closed: ${lines.length} thread${lines.length === 1 ? "" : "s"} updated.`);
     }
+    // After the thread tags, so the summary reads how the scene ended.
+    if (result.updateStory) void cmdUpdateStorySoFar(sceneLabel);
   }
 
   /** Extends the story-so-far summary with the scenes closed since it was last updated (every scene
-   * before the current one). Sent as a raw generation: the summary prompt carries the log itself. */
-  async function cmdUpdateStorySoFar() {
+   * before the current one, plus `closedScene`). Sent as a raw generation: the summary prompt carries the log itself. */
+  async function cmdUpdateStorySoFar(closedScene?: string) {
     const file = activeFileRef.current;
     if (!file) return;
-    const chunk = nextSummaryChunk(note.currentDoc(), file.fm.story_so_far_through);
+    const chunk = nextSummaryChunk(note.currentDoc(), file.fm.story_so_far_through, closedScene);
     if (!chunk) {
       status.flashStatus("Sybyl: no finished scenes to add yet. A scene counts as finished once the next one starts.", 6000);
       return;

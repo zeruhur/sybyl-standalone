@@ -17,7 +17,7 @@ import { Generation, useGeneration } from "./useGeneration";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 it("strips and offers thread proposals, and regenerates without reading the old answer", async () => {
-  const log = "=> She hides a letter. [Thread:The Letter|Open]\n";
+  const log = "[N:Jonah|hostile]\n" + "filler\n".repeat(80) + "=> She hides a letter. [Thread:The Letter|Open]\n";
   const view = new EditorView({ state: EditorState.create({ doc: log, extensions: [liveSpanField] }), parent: document.body });
   const file = { path: "/v/a.md", name: "a.md", fm: {}, body: log };
   const note = {
@@ -47,7 +47,7 @@ it("strips and offers thread proposals, and regenerates without reading the old 
 
   generate.mockResolvedValueOnce({ text: "=> The clerk flees. [#Thread:the letter]\nTHREAD OPEN: Who is the clerk?" });
   await act(async () => {
-    await generation.runGeneration({ userMessage: "PC action: Ask", format: (t) => t, placement: "end-of-note", trackThreads: true });
+    await generation.runGeneration({ userMessage: "PC action: Ask", playerText: "Ask Jonah", format: (t) => t, placement: "end-of-note", trackThreads: true });
   });
   expect(view.state.doc.toString()).toBe(`${log}=> The clerk flees. [#Thread:The Letter]`);
   expect(generation.threadProposals).toEqual([{ action: "open", name: "Who is the clerk?" }]);
@@ -55,6 +55,7 @@ it("strips and offers thread proposals, and regenerates without reading the old 
   generate.mockResolvedValueOnce({ text: "=> The clerk laughs." });
   await act(async () => generation.regenerateLast());
   const request = generate.mock.calls[1][0] as GenerationRequest;
+  expect(request.userMessage).toContain("NPCs: [N:Jonah|hostile]");
   expect(request.userMessage).toContain("She hides a letter.");
   expect(request.userMessage).not.toContain("The clerk flees");
   expect(view.state.doc.toString()).toBe(`${log}=> The clerk laughs.`);

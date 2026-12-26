@@ -18,6 +18,7 @@ interface LastGeneration {
   maxOutputTokens: number;
   placement: Placement;
   trackThreads: boolean;
+  playerText?: string;
   insertedText: string;
   range: InsertedRange | null;
 }
@@ -74,9 +75,10 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     maxOutputTokens: number;
     placement: Placement;
     trackThreads: boolean;
+    playerText?: string;
     replaceRange: InsertedRange | null;
   }) {
-    const { file, userMessage, format, maxOutputTokens, placement, trackThreads, replaceRange } = args;
+    const { file, userMessage, format, maxOutputTokens, placement, trackThreads, playerText, replaceRange } = args;
     let succeeded = false;
 
     const controller = new AbortController();
@@ -115,7 +117,7 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       const provider = getProvider(settings, providerIdFor(file.fm));
       const message = trackThreads ? `${userMessage}\n\n${threadInstructions(threads)}` : userMessage;
       const request: GenerationRequest = {
-        ...buildRequest(file.fm, message, settings, maxOutputTokens, context),
+        ...buildRequest(file.fm, message, settings, maxOutputTokens, context, playerText),
         model: file.fm.model
       };
       const response = await provider.generate(request, controller.signal, stream.push);
@@ -131,7 +133,7 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       const range =
         committed ??
         (replaceRange ? note.replaceFormatted(formatted, replaceRange) : note.insertFormatted(formatted, placement));
-      setLastGeneration({ filePath: file.path, userMessage, format, maxOutputTokens, placement, trackThreads, insertedText: formatted, range });
+      setLastGeneration({ filePath: file.path, userMessage, format, maxOutputTokens, placement, trackThreads, playerText, insertedText: formatted, range });
       setThreadProposals(output.proposals);
       flashStatus(doneStatus(response), 7000);
       succeeded = true;
@@ -156,11 +158,13 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     /** For answers that move the story: ties them to the open threads and collects the threads they
      * suggest opening or closing (lib/lonelog/threads.ts). */
     trackThreads?: boolean;
+    /** What the player wrote, so that the elements it names reach the model (see buildRequest). */
+    playerText?: string;
   }): Promise<boolean> {
     const file = activeFileRef.current;
     if (!file) return false;
-    const { userMessage, format, maxOutputTokens = settings.defaultMaxOutputTokens, placement = "cursor", trackThreads = false } = opts;
-    return executeGeneration({ file, userMessage, format, maxOutputTokens, placement, trackThreads, replaceRange: null });
+    const { userMessage, format, maxOutputTokens = settings.defaultMaxOutputTokens, placement = "cursor", trackThreads = false, playerText } = opts;
+    return executeGeneration({ file, userMessage, format, maxOutputTokens, placement, trackThreads, playerText, replaceRange: null });
   }
 
   /** Re-sends the last generation's exact request and swaps its output in place for a fresh one.
@@ -181,6 +185,7 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       maxOutputTokens: last.maxOutputTokens,
       placement: last.placement,
       trackThreads: last.trackThreads,
+      playerText: last.playerText,
       replaceRange
     });
   }

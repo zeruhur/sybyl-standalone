@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLonelogContext, serializeContext } from "./parser";
+import { namesElement, parseLonelogContext, serializeContext } from "./parser";
 
 describe("parseLonelogContext", () => {
   it("recognizes a scene header with a description", () => {
@@ -121,5 +121,25 @@ describe("storyline point of view (Lonelog v1.7 §5.3.3)", () => {
   it("has no POV outside storylines or without a declaration", () => {
     expect(parseLonelogContext("S1 *Docks*\n@ Act").pov).toBe("");
     expect(parseLonelogContext("T3-S1 *Nowhere*").pov).toBe("");
+  });
+});
+
+describe("elements named in the player's text", () => {
+  const body = ["[N:Jonah Reed|wary]", "[N:Jonah Reed|wary>hostile]", "[N:Mara Voss|ally]", "[L:The Old Mill|burned]", "[Clock:Alarm 2/6]", ...Array.from({ length: 80 }, () => "filler")].join("\n");
+
+  it("reach the model with their current state, however old", () => {
+    expect(parseLonelogContext(body, 10).activeNPCs).toEqual([]);
+    const ctx = parseLonelogContext(body, 10, "Go back to Jonah at the old mill before the alarm");
+    expect(ctx.activeNPCs).toEqual(["Jonah Reed|hostile"]);
+    expect(ctx.activeLocations).toEqual(["The Old Mill|burned"]);
+    expect(ctx.activeClocks).toEqual(["Alarm 2/6"]);
+  });
+
+  it("match whole words only, and no common words", () => {
+    expect(namesElement("Annabel waits", "N", "Anna")).toBe(false);
+    expect(namesElement("The door opens", "L", "The Old Mill")).toBe(false);
+    expect(namesElement("Read the reed", "N", "Jonah Reed")).toBe(false);
+    expect(namesElement("Torno da Niccolò.", "N", "Niccolò")).toBe(true);
+    expect(namesElement("Ask C++ (old)", "N", "C++ (old)")).toBe(true);
   });
 });

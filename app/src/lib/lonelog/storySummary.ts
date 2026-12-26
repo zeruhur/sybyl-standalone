@@ -15,10 +15,13 @@ export interface SummaryChunk {
 
 /** The closed scenes not yet in the summary: everything after the scene `through` names, up to
  * (not including) the last scene in the log, which is still being played. Undefined when there's
- * nothing new to add. */
-export function nextSummaryChunk(body: string, through?: string): SummaryChunk | undefined {
+ * nothing new to add. `closedScene` is a scene the player is closing: if it's the last one, it counts
+ * as finished too. */
+export function nextSummaryChunk(body: string, through?: string, closedScene?: string): SummaryChunk | undefined {
   const scenes = extractOutline(body).filter((e) => e.kind === "scene");
-  const current = scenes.length - 1;
+  const last = scenes.length - 1;
+  // Index of the first scene left out.
+  const current = last >= 0 && scenes[last].label === closedScene ? scenes.length : last;
   if (current < 1) return undefined;
 
   let start = 0;
@@ -36,7 +39,7 @@ export function nextSummaryChunk(body: string, through?: string): SummaryChunk |
   const lines = body.split(/\r?\n/);
   // A fresh summary also takes in what comes before the first scene (campaign header, setup).
   const fromLine = startsFresh ? 1 : scenes[start].line;
-  const text = lines.slice(fromLine - 1, scenes[current].line - 1).filter((line) => !isOptionNote(line)).join("\n").trim();
+  const text = lines.slice(fromLine - 1, current < scenes.length ? scenes[current].line - 1 : undefined).filter((line) => !isOptionNote(line)).join("\n").trim();
   return { text, fromLabel: scenes[start].label, throughLabel: scenes[current - 1].label, startsFresh };
 }
 

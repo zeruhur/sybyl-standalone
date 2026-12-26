@@ -83,11 +83,14 @@ export function buildRequest(
   userMessage: string,
   settings: SybylSettings,
   maxOutputTokens = 512,
-  noteBody?: string
+  noteBody?: string,
+  /** What the player wrote for this request, without the instructions around it. Elements it names
+   * are included in the context however long ago they were logged. */
+  playerText?: string
 ): GenerationRequest {
   let contextBlock = "";
   if (noteBody) {
-    const ctx = parseLonelogContext(noteBody, settings.lonelogContextDepth);
+    const ctx = parseLonelogContext(noteBody, settings.lonelogContextDepth, playerText);
     contextBlock = serializeContext(ctx);
   }
 

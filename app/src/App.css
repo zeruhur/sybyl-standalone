@@ -1776,6 +1776,16 @@ input:focus, select:focus {
 .close-scene-thread input {
   grid-column: 1 / -1;
 }
+.close-scene-story {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.close-scene-story input {
+  width: auto;
+  flex-shrink: 0;
+}
 .close-scene-thread-name {
   overflow: hidden;
   text-overflow: ellipsis;
