@@ -6,6 +6,10 @@ of its GitHub release (see "Releasing" in `docs/BUILDING.md`). Changes not yet r
 
 ## Unreleased
 
+## v0.21.0 - 2026-12-26
+
+Characters now talk, and so can yours.
+
 ### Added
 - **Speak** in the composer: write what your character says and the others answer in their own words.
   Pick the chip, or start the line with `PC:`. It logs Lonelog dialogue lines, such as
