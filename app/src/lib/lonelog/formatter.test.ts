@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAdventureSeed, formatOptions } from "./formatter";
+import { formatAdventureSeed, formatAskOracle, formatDeclareAction, formatInterpretOracle, formatOptions } from "./formatter";
 import { parseLonelogContext } from "./parser";
 import { nextSummaryChunk } from "./storySummary";
 import { openThreads } from "./threads";
@@ -11,6 +11,15 @@ describe("formatAdventureSeed", () => {
     });
     expect(out).toBe("tbl: Adventure Seed\n  Premise: -> A town floods.\n  Hook: d6=4 -> A bell rings\n  -> loose line");
   });
+});
+
+it("writes one => per consequence, whatever symbol the model used", () => {
+  const opts = { wrapInCodeBlock: false };
+  const answer = "=> A clerk nods.\n-> Marta steps closer.\n\n=> -> Rain.\nBells -> silence.";
+  const lines = "=> A clerk nods.\n=> Marta steps closer.\n=> Rain.\n=> Bells -> silence.";
+  expect(formatDeclareAction("Knock", "", answer, opts)).toBe(`@ Knock\n${lines}`);
+  expect(formatAskOracle("Here?", "Yes", answer, opts)).toBe(`? Here?\n-> Yes\n${lines}`);
+  expect(formatInterpretOracle(answer, opts)).toBe(lines);
 });
 
 describe("formatOptions", () => {

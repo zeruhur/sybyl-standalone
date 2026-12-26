@@ -126,6 +126,24 @@ const CONTROL_LINE = /^[\s>=*`_-]*THREAD[ _-]?(OPEN|CLOSE)\**\s*:\**\s*(.*)$/i;
 /** The end of a streamed answer that may be growing into a control line. */
 const PARTIAL_CONTROL_LINE = /(^|\n)[ \t]*(?:=>[ \t]*)?(?:T|TH|THR|THRE|THREA|THREAD[^\n]*)$/;
 
+/** A line that is only a thread reference, whatever the model put around it. */
+const LONE_REFERENCE = /^[\s>=*`_-]*(\[?)#?Thread:([^\]|\n]*)[^\]\n]*\]?[\s*`_.]*$/i;
+
+function openThreadNamed(threads: ThreadMemory[], name: string): ThreadMemory | undefined {
+  const wanted = name.replace(/^[\s"'“”«»]+|[\s"'“”«»*`_.]+$/g, "").toLowerCase();
+  return threads.find((t) => t.name.toLowerCase() === name.trim().toLowerCase() || t.name.toLowerCase() === wanted);
+}
+
+/** Writes `#Thread:Name` without its brackets, as small models do, as a real reference. */
+function bracketReferences(line: string, threads: ThreadMemory[]): string {
+  // The longest name first, so "The Letter" can't claim a reference to "The Letter Thief".
+  for (const { name } of [...threads].sort((a, b) => b.name.length - a.name.length)) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    line = line.replace(new RegExp(`(?<!\\[)#Thread:\\s*${escaped}(?![\\p{L}\\p{N}])`, "giu"), () => `[#Thread:${name}]`);
+  }
+  return line;
+}
+
 function controlName(raw: string): string {
   const tag = /\[#?Thread:([^\]|]*)/i.exec(raw);
   return cleanTagText(tag ? tag[1] : raw.replace(/^[\s"'“”«»*`[]+|[\s"'“”«»*`\]]+$/g, ""));
@@ -147,9 +165,20 @@ export function readThreadOutput(
   for (const line of source.split(/\r?\n/)) {
     const control = CONTROL_LINE.exec(line);
     if (!control) {
+      const lone = LONE_REFERENCE.exec(line);
+      // "Thread: …" with neither bracket nor # may be prose, so it only counts with one of them.
+      if (lone && /[[#]/.test(line)) {
+        // A reference on a line of its own belongs to the statement above it; alone it says nothing.
+        const match = openThreadNamed(threads, lone[2]);
+        let last = kept.length - 1;
+        while (last >= 0 && kept[last].trim() === "") last--;
+        const reference = match && `[#Thread:${match.name}]`;
+        if (reference && last >= 0 && !kept[last].includes(reference)) kept[last] = `${kept[last].trimEnd()} ${reference}`;
+        continue;
+      }
       kept.push(
-        line.replace(THREAD_TAG, (_tag, rawName: string) => {
-          const match = threads.find((t) => t.name.toLowerCase() === rawName.trim().toLowerCase());
+        bracketReferences(line, threads).replace(THREAD_TAG, (_tag, rawName: string) => {
+          const match = openThreadNamed(threads, rawName);
           return match ? ` [#Thread:${match.name}]` : "";
         })
       );

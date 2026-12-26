@@ -134,9 +134,11 @@ export function insertFootnote(view: EditorView): void {
 
 export function isInsideCodeBlock(view: EditorView, pos?: number): boolean {
   const checkPos = pos ?? view.state.selection.main.head;
-  const checkLine = view.state.doc.lineAt(checkPos).number;
+  const line = view.state.doc.lineAt(checkPos);
+  // At the end of a fence line, what comes next is already past the fence.
+  const last = checkPos === line.to ? line.number : line.number - 1;
   let inside = false;
-  for (let i = 1; i < checkLine; i++) {
+  for (let i = 1; i <= last; i++) {
     if (/^```/.test(view.state.doc.line(i).text)) {
       inside = !inside;
     }

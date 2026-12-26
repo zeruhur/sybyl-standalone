@@ -51,6 +51,20 @@ describe("readThreadOutput", () => {
     );
   });
 
+  it("moves a reference on its own line to the statement above, brackets or not", () => {
+    for (const ref of ["#Thread:The Letter", "=> [#Thread:the letter]", "[Thread:The Letter|Open]", '#Thread: "The Letter".']) {
+      expect(read(`=> A clerk pales.\n\n${ref}`).text).toBe("=> A clerk pales. [#Thread:The Letter]");
+    }
+    expect(read("=> A clerk pales. [#Thread:The Letter]\n#Thread:The Letter").text).toBe("=> A clerk pales. [#Thread:The Letter]");
+    expect(read("=> Bells.\n#Thread:Invented").text).toBe("=> Bells.");
+    expect(read("#Thread:The Letter\n=> Bells.").text).toBe("=> Bells.");
+  });
+
+  it("adds missing brackets to a reference inside a line, and leaves prose alone", () => {
+    expect(read("=> A clerk pales #Thread:the letter").text).toBe("=> A clerk pales [#Thread:The Letter]");
+    expect(read("Rain.\nThread: the red one snaps.").text).toBe("Rain.\nThread: the red one snaps.");
+  });
+
   it("never lets the model change a thread's state in the text", () => {
     expect(read("=> Solved. [Thread:The Letter|Open>Closed]").text).toBe("=> Solved. [#Thread:The Letter]");
   });

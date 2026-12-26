@@ -34,6 +34,11 @@ Sybyl now remembers your story threads, so its answers follow from what happened
 - In a long scene, the AI lost the current scene, the characters' state and older threads.
 - Code block markers took up part of the few recent lines the AI could read.
 - **Regenerate** sent the AI the answer it was about to replace.
+- **Regenerate** added a second answer instead of replacing the first one when you had logged a line
+  after it. It now replaces the answer and keeps your line.
+- After a line logged from the composer or the Dashboard, the next answer had no code block.
+- Answers with lines such as `=> -> The guard nods`, when the AI used `->` itself. With no oracle
+  result given, those lines were lost.
 
 ## v0.19.1 - 2026-12-14
 
