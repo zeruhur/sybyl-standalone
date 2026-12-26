@@ -28,6 +28,13 @@ const body = [
 ].join("\n");
 
 describe("buildStory", () => {
+  it("gives each line of dialogue its own paragraph", () => {
+    const log = '@ Knock\nN (Marta): "Who is it?" [#Thread:The Letter]\nPC: "Wren."\nN: "Go away."\n=> The light goes out.';
+    const texts = (mode: "story" | "notation") => buildStory(log, { pc_name: "Wren" }, "n", mode).blocks.map((b) => ("text" in b ? b.text : ""));
+    expect(texts("story")).toEqual(["Knock", 'Marta: "Who is it?"', 'Wren: "Wren."', '"Go away."', "The light goes out."]);
+    expect(texts("notation")[2]).toBe('PC: "Wren."');
+  });
+
   it("keeps notation as beats and tags in notation mode, dropping fences and meta notes", () => {
     const doc = buildStory(body, { title: "The Lighthouse", ruleset: "Ironsworn" }, "note", "notation");
     expect(doc.title).toBe("The Lighthouse");

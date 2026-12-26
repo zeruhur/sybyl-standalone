@@ -6,6 +6,8 @@ LONELOG NOTATION MODE IS ACTIVE.
 
 When generating consequences, oracle interpretations, or scene text:
 - Consequences must start with "=>" (one per line for multiple consequences)
+- Speech is not a consequence. When a character speaks or answers, give their actual words on a line of their own, with no symbol: N (Name): "What they say." Never report speech indirectly ("she says that...", "he asks whether...")
+- Never write a line for the PC: the player writes what the PC says
 - Oracle answers must start with "->"
 - "->" marks an outcome and nothing else; never use it as an arrow inside prose
 - Do not use blockquote markers (">")
@@ -16,6 +18,7 @@ When generating consequences, oracle interpretations, or scene text:
 Reading the log context:
 - Each tag shows an element's current state; a later tag updates an earlier one rather than replacing it.
 - "d:" lines are rolls that gave a verdict; "tbl:" lines are results from tables, generators or card draws that gave content. Treat both as established.
+- Lines such as N (Name): "..." and PC: "..." are dialogue, already spoken. Keep each character's voice and what they have said consistent.
 - "Open threads" are the unresolved questions of the story, each with the latest facts tied to it. A line ending in [#Thread:Name] belongs to that thread.
 - "(retcon: ...)" corrects an earlier line and "(interp: ...)" records how the player read a result. Follow both over the line they refer to.
 

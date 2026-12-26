@@ -117,12 +117,14 @@ following Lonelog's own beat symbols, and Enter sends it:
 | `? Is the guard asleep? -> Yes, but` | Ask Oracle with a result you already rolled |
 | `@ Pick the lock` | Declare Action — Sybyl narrates the consequences |
 | `@ Pick the lock d: 2d6=8` | Declare Action with a roll result |
+| `PC: Who sent you?` | Speak — your character says it, and the others answer in dialogue (`N (Marta): "Not here."`) |
+| `PC: Who sent you? d: 2d6=8` | Speak with a roll result |
 | `-> Yes, and` | Interpret an oracle result |
 | `d: Strike 2d6+2 vs 8` | Log a roll, no AI. A dice expression without a result is rolled for you: `d: Strike 2d6+2=9 vs 8` |
 | `tbl: Loot d100 -> A sword` | Log a table result, no AI (rolled the same way if it has no result) |
 | `=> The door gives way` | Log a consequence, no AI |
 
-The chips above the input (**? Oracle**, **@ Action**, **S Scene**, **-> Interpret**) do the same
+The chips above the input (**? Oracle**, **@ Action**, **“ Speak**, **S Scene**, **-> Interpret**) do the same
 without typing a symbol: pick one, then type plain text. **Scene** can be sent blank to let Sybyl
 choose the setting, and **Interpret** can be sent blank to interpret whatever text you've selected
 in the editor. **Expand**, **What now?** and **What can I do?** run immediately, and **More…** opens

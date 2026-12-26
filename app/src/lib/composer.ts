@@ -5,9 +5,9 @@
 import { DICE_TOKEN_REGEX } from "./lonelog/diceNotation";
 import { formatRollResult, rollExpression } from "./toolkit/diceEngine";
 
-/** oracle/action/scene/interpret call the AI. roll (`d:`), table (`tbl:`) and consequence (`=>`)
+/** oracle/action/speak/scene/interpret call the AI. roll (`d:`), table (`tbl:`) and consequence (`=>`)
  * only log the line, so a player can record their own beats without leaving the composer. */
-export type ComposerMode = "oracle" | "action" | "scene" | "interpret" | "roll" | "table" | "consequence";
+export type ComposerMode = "oracle" | "action" | "speak" | "scene" | "interpret" | "roll" | "table" | "consequence";
 
 const LOG_PREFIX: Partial<Record<ComposerMode, string>> = { roll: "d:", table: "tbl:", consequence: "=>" };
 
@@ -17,11 +17,13 @@ export function isLogMode(mode: ComposerMode): boolean {
 
 export interface ComposerIntent {
   mode: ComposerMode;
-  /** The oracle question, the action, the scene description, or the oracle result to interpret. */
+  /** The oracle question, the action, what the PC says, the scene description, or the oracle result to interpret. */
   text: string;
   /** Oracle: a result the player already rolled (`? question -> result`). Action: a roll result
-   * (`@ action d: 2d6=8`). Empty when not given. */
+   * (`@ action d: 2d6=8`), speech too. Empty when not given. */
   detail: string;
+  /** Speak: the PC named in `PC (Mara): …`, when there is more than one. */
+  speaker?: string;
 }
 
 /** Leading symbols, longest first so `->` wins over any shorter prefix. `?` and `@` are the
@@ -35,9 +37,13 @@ const PREFIXES: { prefix: string; mode: ComposerMode }[] = [
   { prefix: "@", mode: "action" }
 ];
 
+/** Lonelog's dialogue form (§4.4), `PC: Who are you?` or `PC (Mara): …`. */
+const SPEAK_PREFIX = /^PC\s*(?:\(([^)]*)\))?\s*:\s*/;
+
 /** The mode a leading prefix selects, or null if the text has none (the chip-selected mode applies). */
 export function detectPrefixMode(raw: string): ComposerMode | null {
   const trimmed = raw.trimStart();
+  if (SPEAK_PREFIX.test(trimmed)) return "speak";
   return PREFIXES.find(({ prefix }) => trimmed.startsWith(prefix))?.mode ?? null;
 }
 
@@ -64,6 +70,12 @@ export function parseComposerInput(raw: string, fallbackMode: ComposerMode): Com
   if (mode === "action") {
     const [action, roll] = splitOn(body, /\s+d:(?=[\s\d])\s*/);
     return { mode, text: action, detail: roll };
+  }
+  if (mode === "speak") {
+    const prefix = SPEAK_PREFIX.exec(body);
+    const speaker = prefix?.[1]?.trim();
+    const [speech, roll] = splitOn(prefix ? body.slice(prefix[0].length) : body, /\s+d:(?=[\s\d])\s*/);
+    return { mode, text: speech, detail: roll, ...(speaker ? { speaker } : {}) };
   }
   return { mode, text: body, detail: "" };
 }
@@ -96,6 +108,12 @@ export function rollLogText(text: string): string {
   const result = rollExpression(match[0]);
   if (!result) return text;
   return text.slice(0, match.index) + formatRollResult(result) + text.slice(tokenEnd);
+}
+
+/** What the PC says as a Lonelog line, quoted unless the player already used quotes. */
+export function buildSpeechLine(speech: string, speaker?: string): string {
+  const quoted = /["“”«»]/.test(speech) ? speech : `"${speech}"`;
+  return `PC${speaker ? ` (${speaker})` : ""}: ${quoted}`;
 }
 
 /** The Lonelog line a log-mode intent records. */

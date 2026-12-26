@@ -14,6 +14,10 @@ export const LINE_START_BEAT = new RegExp(`^(${BEAT_SYMBOL_SOURCE})`);
  * `*description*` (required, even empty). Groups: storyline prefix (`T2-`), scene number, description. */
 export const SCENE_LINE = /^(?:#+\s+)?(T\d+-)?S(\d+[\w.]*)\s*\*([^*]*)\*/;
 
+/** A line of dialogue (§4.4): `N (Guard): "Who's there?"`, `PC: "Stay calm."`. Groups: who speaks
+ * (`N` or `PC`), their name if given, and the rest of the line. */
+export const DIALOGUE_LINE = /^(N|PC)\s*(?:\(([^)\n]*)\))?\s*:\s*(\S.*)$/;
+
 /** For highlighting: a beat symbol at the start of a line (group 1), or a compact-form one later in
  * a line that starts with a beat (group 2). Per-line, so `^` is the line start. */
 export const BEAT_SYMBOL_REGEX = new RegExp(

@@ -52,7 +52,7 @@ export function buildSummaryPrompt(chunk: SummaryChunk, previous: string | undef
 
 ${prior ? `Previous summary:\n${prior}` : "There is no previous summary yet."}
 
-New ${range}, as logged in Lonelog notation (@ action, ? question, d: roll, -> outcome, => consequence, [Type:Name|...] tags):
+New ${range}, as logged in Lonelog notation (@ action, ? question, d: roll, -> outcome, => consequence, N (Name)/PC: "speech", [Type:Name|...] tags):
 ${chunk.text}
 
 Write the updated summary: ${prior ? "the previous summary and the new scenes merged into one text" : "a summary of these scenes"}.

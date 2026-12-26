@@ -1,8 +1,10 @@
-import { OPTION_LABEL } from "./beats";
+import { DIALOGUE_LINE, OPTION_LABEL } from "./beats";
 
 export interface LonelogFormatOptions {
   wrapInCodeBlock: boolean;
   sceneId?: string;
+  /** The PC's name, to recognize lines a model wrote in the PC's mouth. */
+  pcName?: string;
 }
 
 function fence(content: string): string {
@@ -13,13 +15,35 @@ function cleanAiText(text: string): string {
   return text.replace(/^>\s*/gm, "").trim();
 }
 
-/** The model's answer as `=>` lines. Models often start a line with `->`, or repeat the symbol. */
-function consequenceLines(aiText: string): string {
+/** `[N:Marta|afraid]: "Go."`, the way some models write a speaker. */
+const TAG_SPEAKER = /^\[#?(N|PC):([^\]|]*)[^\]]*\]\s*:\s*(["“«].*)$/;
+/** `Marta: "Go."`, `Marta: (whispers) "Go."`, `N:Marta: "Go."`: one or two capitalized words, so that `The letter says: "…"` stays a consequence. */
+const NAME_SPEAKER = /^(?:N:\s*)?(\p{Lu}[\p{L}\p{N}'’-]*(?: \p{Lu}[\p{L}\p{N}'’-]*)?):\s*((?:[([][^)\]]*[)\]]\s*)?["“«].*)$/u;
+
+/** A line of the answer that is speech, in Lonelog's dialogue form (§4.4). Null for any other line,
+ * "" for one that speaks for the PC, whose words are the player's alone. */
+function dialogueLine(line: string, pcName?: string): string | null {
+  const plain = line.replace(/^\*\*([^*]+)\*\*/, "$1");
+  const tag = TAG_SPEAKER.exec(plain);
+  const named = NAME_SPEAKER.exec(plain);
+  const [type, name, speech] =
+    tag?.slice(1) ?? (named && named[1] !== "PC" && named[1] !== "N" ? ["N", named[1], named[2]] : DIALOGUE_LINE.exec(plain)?.slice(1) ?? []);
+  if (!type) return null;
+  const speaker = name?.trim().toLowerCase() ?? "";
+  const pc = pcName?.trim().toLowerCase();
+  if (type === "PC" || (pc && speaker && (speaker === pc || speaker === pc.split(/\s+/)[0]))) return "";
+  return `N${name?.trim() ? ` (${name.trim()})` : ""}: ${speech}`;
+}
+
+/** The model's answer as `=>` lines and lines of dialogue. Models often start a line with `->`, or
+ * repeat the symbol. */
+function consequenceLines(aiText: string, opts: LonelogFormatOptions): string {
   return cleanAiText(aiText)
     .split("\n")
-    .map((line) => line.trim().replace(/^(?:(?:=>|->)\s*)+/, ""))
+    .map((line) => line.trim().replace(/^(?:(?:=>|->)\s*)+|(?:\s*(?:=>|->))+$/g, ""))
     .filter(Boolean)
-    .map((line) => `=> ${line}`)
+    .map((line) => dialogueLine(line, opts.pcName) ?? `=> ${line}`)
+    .filter(Boolean)
     .join("\n");
 }
 
@@ -42,9 +66,16 @@ export function formatDeclareAction(
   aiConsequence: string,
   opts: LonelogFormatOptions
 ): string {
-  const consequence = consequenceLines(aiConsequence);
+  const consequence = consequenceLines(aiConsequence, opts);
   const rollLine = roll.trim() ? `\nd: ${roll}` : "";
   const notation = `@ ${action}${rollLine}\n${consequence}`;
+  return opts.wrapInCodeBlock ? fence(notation) : notation;
+}
+
+/** What the PC says, as the player wrote it, and the answer to it. */
+export function formatSpeak(pcLine: string, roll: string, aiAnswer: string, opts: LonelogFormatOptions): string {
+  const rollLine = roll.trim() ? `\nd: ${roll}` : "";
+  const notation = `${pcLine}${rollLine}\n${consequenceLines(aiAnswer, opts)}`;
   return opts.wrapInCodeBlock ? fence(notation) : notation;
 }
 
@@ -54,7 +85,7 @@ export function formatAskOracle(
   aiInterpretation: string,
   opts: LonelogFormatOptions
 ): string {
-  const interpretation = consequenceLines(aiInterpretation);
+  const interpretation = consequenceLines(aiInterpretation, opts);
   const notation = `? ${question}\n-> ${oracleResult}\n${interpretation}`;
   return opts.wrapInCodeBlock ? fence(notation) : notation;
 }
@@ -63,7 +94,7 @@ export function formatInterpretOracle(
   aiInterpretation: string,
   opts: LonelogFormatOptions
 ): string {
-  const interpretation = consequenceLines(aiInterpretation);
+  const interpretation = consequenceLines(aiInterpretation, opts);
   return opts.wrapInCodeBlock ? fence(interpretation) : interpretation;
 }
 

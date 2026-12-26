@@ -1,4 +1,4 @@
-import { isAsideMetaNote, LINE_START_BEAT, META_NOTE_REGEX, splitCompactBeats } from "./beats";
+import { DIALOGUE_LINE, isAsideMetaNote, LINE_START_BEAT, META_NOTE_REGEX, splitCompactBeats } from "./beats";
 import { SCENE_LINE } from "./parser";
 import { NoteFrontMatter } from "../types";
 
@@ -159,6 +159,15 @@ export function buildStory(body: string, fm: NoteFrontMatter, fallbackTitle: str
     if (LINE_START_BEAT.test(text)) {
       flushParagraph();
       for (const beat of splitCompactBeats(text)) pushBeat(beat);
+      continue;
+    }
+    // Each line of dialogue (§4.4) stands alone, as in a script: `Marta: "Go."` in story mode.
+    const dialogue = DIALOGUE_LINE.exec(text);
+    if (dialogue) {
+      flushParagraph();
+      const speaker = dialogue[2]?.trim() || (dialogue[1] === "PC" ? fm.pc_name?.trim() : "");
+      paragraph.push(mode === "story" ? `${speaker ? `${speaker}: ` : ""}${dialogue[3]}` : text);
+      flushParagraph();
       continue;
     }
     // An indented line right after a beat is its detail (a `tbl:` block's axes).
