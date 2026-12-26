@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { buildRequest, buildSystemPrompt } from "../lib/promptBuilder";
 import { getProvider } from "../lib/providers";
+import { EditorView } from "@codemirror/view";
 import { InsertedRange, isInsideCodeBlock, Placement } from "../lib/editorUtils";
 import { LiveOutput } from "../lib/liveOutput";
 import { batched, doneStatus } from "../lib/generation";
@@ -22,6 +23,21 @@ interface LastGeneration {
   insertedText: string;
   range: InsertedRange | null;
 }
+
+/** Where the last output still is in the note, or null if it was edited since. Lines logged after it
+ * (a confirmed thread, a Dashboard change, a roll) join its code block just above the closing
+ * fence. They aren't part of the output, so then the range stops before them, and `sharesBlock`
+ * says that the new output must leave the closing fence out too. */
+function findLastOutput(view: EditorView, last: LastGeneration): { range: InsertedRange; sharesBlock: boolean } | null {
+  if (!last.range) return null;
+  const { from, to } = last.range;
+  if (view.state.sliceDoc(from, to) === last.insertedText) return { range: last.range, sharesBlock: false };
+  const open = last.insertedText.replace(CLOSING_FENCE, "");
+  if (open === last.insertedText || view.state.sliceDoc(from, from + open.length + 1) !== `${open}\n`) return null;
+  return { range: { from, to: from + open.length }, sharesBlock: true };
+}
+
+const CLOSING_FENCE = /\n```$/;
 
 export type Generation = ReturnType<typeof useGeneration>;
 
@@ -91,6 +107,11 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
     const readOutput = (text: string, streaming: boolean) =>
       trackThreads ? readThreadOutput(text, threads, context, streaming) : { text, proposals: [] };
 
+    // Judged where the output goes, not where the cursor is: after a logged line the cursor stays
+    // inside the note's last block, while the composer's output goes after it.
+    const landsInCodeBlock = (view: EditorView) =>
+      isInsideCodeBlock(view, replaceRange?.from ?? (placement === "end-of-note" ? view.state.doc.length : undefined));
+
     // Streamed output is written into the editor as it arrives, re-formatted whole each time (the
     // formatters work on the full response: fences, line prefixes, oracle parsing). Updates are
     // batched, since every write re-renders the editor.
@@ -102,7 +123,7 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       const text = readOutput(textSoFar, true).text;
       if (!live) {
         // Where the output starts is decided by the cursor when the first text arrives.
-        insideCodeBlock = isInsideCodeBlock(view);
+        insideCodeBlock = landsInCodeBlock(view);
         const formatted = format(text, insideCodeBlock);
         live = replaceRange ? LiveOutput.replace(view, replaceRange, formatted) : LiveOutput.insert(view, placement, formatted);
       } else {
@@ -124,7 +145,7 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
       stream.stop();
       if (!stillActive(file)) return false;
       const view = editorViewRef.current;
-      if (!live) insideCodeBlock = view ? isInsideCodeBlock(view) : false;
+      if (!live) insideCodeBlock = view ? landsInCodeBlock(view) : false;
       const output = readOutput(response.text, false);
       const formatted = format(output.text, insideCodeBlock);
       // Commit swaps the streamed text for the final output as one undoable change. Without a live
@@ -170,23 +191,25 @@ export function useGeneration(options: { settings: SybylSettings; note: ActiveNo
   /** Re-sends the last generation's exact request and swaps its output in place for a fresh one.
    * Falls back to inserting fresh (rather than replacing) if the note has changed since, so it can
    * never clobber unrelated edits: it only replaces in place when the text at the tracked range
-   * still matches exactly what was inserted last time. */
+   * still matches exactly what was inserted last time. Lines logged since then are kept. */
   function regenerateLast() {
     const file = activeFileRef.current;
     const last = lastGeneration;
     if (!file || !last || loading || last.filePath !== file.path) return;
     const view = editorViewRef.current;
-    const replaceRange =
-      last.range && view && view.state.sliceDoc(last.range.from, last.range.to) === last.insertedText ? last.range : null;
+    const found = view ? findLastOutput(view, last) : null;
+    const format: Format = found?.sharesBlock
+      ? (text, insideCodeBlock) => last.format(text, insideCodeBlock).replace(CLOSING_FENCE, "")
+      : last.format;
     void executeGeneration({
       file,
       userMessage: last.userMessage,
-      format: last.format,
+      format,
       maxOutputTokens: last.maxOutputTokens,
       placement: last.placement,
       trackThreads: last.trackThreads,
       playerText: last.playerText,
-      replaceRange
+      replaceRange: found?.range ?? null
     });
   }
 

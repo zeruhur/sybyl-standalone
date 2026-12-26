@@ -9,8 +9,10 @@ export function parseLonelogOracleResponse(text: string): { result: string; inte
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
-  const result = lines.find((line) => line.startsWith("->"))?.replace(/^->\s*/, "") ?? "Unclear";
-  const interpretation = lines.filter((line) => !line.startsWith("->")).join("\n");
+  // Only the first `->` line is the verdict: some models start every line with it.
+  const verdict = lines.findIndex((line) => line.startsWith("->"));
+  const result = lines[verdict]?.replace(/^->\s*/, "") ?? "Unclear";
+  const interpretation = lines.filter((_line, i) => i !== verdict).join("\n");
   return { result, interpretation };
 }
 

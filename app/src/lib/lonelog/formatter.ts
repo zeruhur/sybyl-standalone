@@ -13,6 +13,16 @@ function cleanAiText(text: string): string {
   return text.replace(/^>\s*/gm, "").trim();
 }
 
+/** The model's answer as `=>` lines. Models often start a line with `->`, or repeat the symbol. */
+function consequenceLines(aiText: string): string {
+  return cleanAiText(aiText)
+    .split("\n")
+    .map((line) => line.trim().replace(/^(?:(?:=>|->)\s*)+/, ""))
+    .filter(Boolean)
+    .map((line) => `=> ${line}`)
+    .join("\n");
+}
+
 export function formatStartScene(
   aiText: string,
   sceneId: string,
@@ -32,11 +42,7 @@ export function formatDeclareAction(
   aiConsequence: string,
   opts: LonelogFormatOptions
 ): string {
-  const consequence = cleanAiText(aiConsequence)
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => (line.startsWith("=>") ? line : `=> ${line}`))
-    .join("\n");
+  const consequence = consequenceLines(aiConsequence);
   const rollLine = roll.trim() ? `\nd: ${roll}` : "";
   const notation = `@ ${action}${rollLine}\n${consequence}`;
   return opts.wrapInCodeBlock ? fence(notation) : notation;
@@ -48,11 +54,7 @@ export function formatAskOracle(
   aiInterpretation: string,
   opts: LonelogFormatOptions
 ): string {
-  const interpretation = cleanAiText(aiInterpretation)
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => (line.startsWith("=>") ? line : `=> ${line}`))
-    .join("\n");
+  const interpretation = consequenceLines(aiInterpretation);
   const notation = `? ${question}\n-> ${oracleResult}\n${interpretation}`;
   return opts.wrapInCodeBlock ? fence(notation) : notation;
 }
@@ -61,11 +63,7 @@ export function formatInterpretOracle(
   aiInterpretation: string,
   opts: LonelogFormatOptions
 ): string {
-  const interpretation = cleanAiText(aiInterpretation)
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => (line.startsWith("=>") ? line : `=> ${line}`))
-    .join("\n");
+  const interpretation = consequenceLines(aiInterpretation);
   return opts.wrapInCodeBlock ? fence(interpretation) : interpretation;
 }
 

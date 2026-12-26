@@ -9,6 +9,10 @@ describe("parseLonelogOracleResponse", () => {
     });
   });
 
+  it("takes only the first -> line as the verdict", () => {
+    expect(parseLonelogOracleResponse("-> No\n-> The door holds.")).toEqual({ result: "No", interpretation: "-> The door holds." });
+  });
+
   it("reports Unclear when there is no -> line", () => {
     expect(parseLonelogOracleResponse("Hard to say.").result).toBe("Unclear");
   });
