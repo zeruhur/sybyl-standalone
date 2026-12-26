@@ -1,3 +1,5 @@
+import { OPTION_LABEL } from "./beats";
+
 export interface LonelogFormatOptions {
   wrapInCodeBlock: boolean;
   sceneId?: string;
@@ -67,11 +69,25 @@ export function formatInterpretOracle(
   return opts.wrapInCodeBlock ? fence(interpretation) : interpretation;
 }
 
-export function formatSuggestConsequence(aiOptions: string, opts: LonelogFormatOptions): string {
+/** Options the player hasn't chosen, one `(option: …)` meta note per line (Lonelog v1.7 §4.5 lets
+ * labels be free). As `=>` lines, later requests would read them as things that happened. Anything
+ * that would end the note early or change an element's state is flattened to plain text. */
+export function formatOptions(aiOptions: string, opts: LonelogFormatOptions): string {
   const options = cleanAiText(aiOptions)
     .split("\n")
-    .filter((line) => line.trim().length > 0)
-    .map((line) => (line.startsWith("=>") ? line : `=> ${line}`))
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^(?:(?:=>|->)\s*|[-*•]\s+)+/, "")
+        .replace(/\[#?[A-Z][A-Za-z]*:([^\]|]*)[^\]]*\]/g, (_tag, name: string) => name.trim())
+        .replace(/^\(option:\s*(.*)\)$/i, "$1")
+        .replace(/^(\d+)\)/, "$1.")
+        .replace(/\(/g, "[")
+        .replace(/\)/g, "]")
+        .trim()
+    )
+    .filter(Boolean)
+    .map((line) => `(${OPTION_LABEL}: ${line})`)
     .join("\n");
   return opts.wrapInCodeBlock ? fence(options) : options;
 }

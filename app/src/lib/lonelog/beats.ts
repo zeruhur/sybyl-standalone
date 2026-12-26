@@ -51,6 +51,13 @@ const WHOLE_LINE_META = /^\((?:([a-z][a-z ]{0,19}):(?!\/))?[^)]*\)$/;
  * something already logged, and `interp:` records how the player read an oracle or table. */
 const STORY_META_LABELS = new Set(["retcon", "interp"]);
 
+/** Label of the notes What Now and What Can I Do write: options not taken, so not part of the story. */
+export const OPTION_LABEL = "option";
+
+export function isOptionNote(line: string): boolean {
+  return line.trim().startsWith(`(${OPTION_LABEL}:`);
+}
+
 /** Whether a line is an out-of-character meta note the AI doesn't need (§4.5). */
 export function isAsideMetaNote(line: string): boolean {
   const match = WHOLE_LINE_META.exec(line.trim());

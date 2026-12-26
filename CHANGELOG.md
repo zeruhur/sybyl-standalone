@@ -17,7 +17,11 @@ Sybyl now remembers your story threads, so its answers follow from what happened
   the composer, and nothing is logged until you confirm it.
 
 ### Changed
-- What Now, What Can I Do and Start Scene build on recent consequences and open threads.
+- What Now, What Can I Do and Start Scene build on what the log has established: recent
+  consequences, characters, places, clocks or open threads, whichever fits. No open thread is needed.
+- What Now and What Can I Do write their options as notes, `(option: …)`, not as `=>` consequences.
+  The AI used to read options you never took as things that had happened. Options already in your
+  logs keep the old form: delete the ones you didn't take, or turn them into notes.
 - The AI reads up to 30 recent lines of play, up from 10.
 
 ### Fixed

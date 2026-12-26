@@ -1,3 +1,4 @@
+import { isOptionNote } from "./beats";
 import { extractOutline } from "./outline";
 
 /** The part of a log the next "story so far" update has to add. */
@@ -35,7 +36,7 @@ export function nextSummaryChunk(body: string, through?: string): SummaryChunk |
   const lines = body.split(/\r?\n/);
   // A fresh summary also takes in what comes before the first scene (campaign header, setup).
   const fromLine = startsFresh ? 1 : scenes[start].line;
-  const text = lines.slice(fromLine - 1, scenes[current].line - 1).join("\n").trim();
+  const text = lines.slice(fromLine - 1, scenes[current].line - 1).filter((line) => !isOptionNote(line)).join("\n").trim();
   return { text, fromLabel: scenes[start].label, throughLabel: scenes[current - 1].label, startsFresh };
 }
 

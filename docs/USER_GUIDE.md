@@ -274,6 +274,12 @@ Structural / non-AI commands:
 | Add Source File | Attaches a PDF/text/markdown source to the note |
 | Manage Sources | Lists and removes attached sources |
 
+### Suggested options
+
+What Now and What Can I Do write each option as a note, `(option: Follow the clerk)`. Options are
+only suggestions: the AI doesn't read them later, and reading mode and story export leave them out.
+To take one, play it: declare the action, or log it as a `=>` consequence.
+
 ### Closing a scene
 
 **Close scene** (in the composer, or Close Scene in the palette) opens a short review for the end of
@@ -298,7 +304,8 @@ matter to one.
 
 After an answer, Sybyl may **suggest** opening a new thread or closing one. The suggestion appears
 above the composer: confirm it to log the tag at the end of the note, or dismiss it. Suggestions you
-leave there disappear with the next answer. Facts that aren't open questions ("the bridge is gone")
+leave there disappear with the next answer. You don't need threads to play: with none open, the AI
+works from the scene, recent lines, characters, places and clocks. Facts that aren't open questions ("the bridge is gone")
 fit better in an `[N:]` or `[L:]` tag, or in the summary below.
 
 ### Story so far

@@ -7,7 +7,7 @@
  * proposes it on a control line (`THREAD OPEN: name`), which never reaches the note, and the player
  * confirms it in ThreadProposals.tsx. */
 
-import { LINE_START_BEAT, SCENE_LINE, splitCompactBeats } from "./beats";
+import { isAsideMetaNote, LINE_START_BEAT, SCENE_LINE, splitCompactBeats } from "./beats";
 import { applyTag, elementKey, scanTags, TagElement, threadState } from "./tags";
 import { cleanTagText, newElementTag, threadStateTag } from "./tagActions";
 
@@ -66,7 +66,7 @@ function replayThreads(body: string): ThreadMemory[] {
       scene = `${header[1] ?? ""}S${header[2]}`;
       lastStatement = "";
     }
-    if (line === "" || FENCE.test(line)) continue;
+    if (line === "" || FENCE.test(line) || isAsideMetaNote(line)) continue;
     const tagsOnly = line.replace(TAG, "").trim() === "";
     const statements = tagsOnly || header || line.startsWith("#") ? [] : splitCompactBeats(line);
 
@@ -104,7 +104,7 @@ export function openThreads(body: string): ThreadMemory[] {
 /** What a play request adds so its answer follows from the log and stays tied to the threads. */
 export function threadInstructions(open: ThreadMemory[]): string {
   const lines = [
-    "Continuity: the answer must follow from the latest beats and the known facts of the open threads, and never contradict them."
+    "Continuity: the answer must follow from what is already established (the latest beats first, then characters, places, clocks and threads) and never contradict it."
   ];
   if (open.length) {
     lines.push(

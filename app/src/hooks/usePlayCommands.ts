@@ -10,7 +10,7 @@ import {
   formatExpandScene,
   formatInterpretOracle,
   formatStartScene,
-  formatSuggestConsequence,
+  formatOptions,
   LonelogFormatOptions
 } from "../lib/lonelog/formatter";
 import { CounterType, newElementTag, threadStateTag } from "../lib/lonelog/tagActions";
@@ -29,6 +29,11 @@ const ASK_ORACLE_FIELDS: PromptField[] = [
 ];
 
 const CAMPAIGN_INFO_KEYS = ["title", "player", "ruleset", "genre", "start_date", "tools", "themes", "tone", "notes"] as const;
+
+/** What suggestions may grow from. Threads are one source among several: a log may have none open,
+ * and even with some open the best lead can be a character, a place or a clock. */
+const GROUNDING =
+  "Build each one on something already established, whatever fits best: the latest consequence, a character, a place, an object, a clock, the PC's condition or an open thread. None of these is required, and open threads have no priority over the rest. If little is established yet, build on the current scene, the genre and the game context.";
 
 /** The play commands: the AI-backed ones (oracle, scene, action, interpretation, suggestions) and
  * the note-structure ones (headers, scene template, campaign info), plus the play composer.
@@ -83,9 +88,9 @@ Run the oracle and give the result plus a 1-2 line neutral interpretation.`;
     const counter = activeFileRef.current?.fm.scene_counter ?? 1;
     const anchor = sceneDesc
       ? `the atmosphere and setting of: "${sceneDesc}"`
-      : "a fitting location and atmosphere for the story so far, choosing one that follows from the latest consequences or an open thread";
+      : "a fitting location and atmosphere for the story so far, choosing one that follows from what the log has established, or that suits the genre and tone if the story is only beginning";
     const inserted = await runGeneration({
-      userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. Stay consistent with the latest beats and the facts of the open threads. No dialogue. No PC actions. No additional commentary.`,
+      userMessage: `START SCENE. Generate only: 2-3 lines of third-person past-tense prose describing ${anchor}. Stay consistent with everything the log has established. No dialogue. No PC actions. No additional commentary.`,
       placement,
       format: (text) => formatStartScene(text, `S${counter}`, sceneDesc, lonelogOpts())
     });
@@ -205,16 +210,16 @@ Keep it concise — 4 bullet points, one short sentence each.`;
   async function cmdWhatNow(placement: Placement = "cursor") {
     return runGeneration({
       placement,
-      userMessage: "Based on the current scene context, suggest 1-2 possible consequences or complications. Each must follow from something already in the log: a recent consequence, or an open thread and its known facts. Present them as neutral options, not as narrative outcomes. Do not choose between them.",
-      format: (text, insideCodeBlock) => formatSuggestConsequence(text, lonelogOpts(insideCodeBlock))
+      userMessage: `Based on the current scene context, suggest 1-2 possible consequences or complications. ${GROUNDING} Present them as neutral options, not as narrative outcomes, one per line, with no symbol prefix. Do not choose between them.`,
+      format: (text, insideCodeBlock) => formatOptions(text, lonelogOpts(insideCodeBlock))
     });
   }
 
   async function cmdWhatCanIDo(placement: Placement = "cursor") {
     return runGeneration({
       placement,
-      userMessage: "The player is stuck. Based on the current scene context, suggest exactly 3 concrete actions the PC could take next. Where open threads offer a lead, at least one action should pursue one. Present them as neutral options numbered 1–3. Do not resolve or narrate any outcome. Do not recommend one over another.",
-      format: (text, insideCodeBlock) => formatSuggestConsequence(text, lonelogOpts(insideCodeBlock))
+      userMessage: `The player is stuck. Based on the current scene context, suggest exactly 3 concrete actions the PC could take next. ${GROUNDING} Present them as neutral options numbered 1–3, one per line, with no symbol prefix. Do not resolve or narrate any outcome. Do not recommend one over another.`,
+      format: (text, insideCodeBlock) => formatOptions(text, lonelogOpts(insideCodeBlock))
     });
   }
 
